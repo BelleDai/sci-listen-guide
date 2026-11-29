@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-11-28T08:41:40.370Z",
-  "count": 235,
+  "updatedAt": "2026-11-29T08:17:06.230Z",
+  "count": 236,
   "episodes": [
+    {
+      "id": "cmx0ekgam06hf01xk0epzhy7f",
+      "title": "預告影片｜倒立吃飯的海邊小火山：藤壺的驚奇一生｜SP.65",
+      "firstoryLink": "https://open.firstory.fm/story/cmx0ekgam06hf01xk0epzhy7f",
+      "pubDate": "Fri, 27 Nov 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/Nx3VDN9cI4YX-JeVKHM1_.jpg",
+      "duration": 77,
+      "spotifyLink": "https://open.spotify.com/episode/0R6LcCaybzMXC8EFYFfLam",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000804552101"
+    },
     {
       "id": "cmwqhygam02vo01rm1i5bdw01",
       "title": "尋水特種部隊：黃唇青斑海蛇的解渴大作戰！｜EP.258",
