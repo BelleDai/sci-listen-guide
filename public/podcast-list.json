@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-11-30T09:24:30.979Z",
-  "count": 237,
+  "updatedAt": "2026-12-01T16:59:57.805Z",
+  "count": 238,
   "episodes": [
+    {
+      "id": "cmx2w1zh201ey01tqgggd4av1",
+      "title": "預告影片｜潛入火山肚子裡！大碗公湖與噴水鬧鐘",
+      "firstoryLink": "https://open.firstory.fm/story/cmx2w1zh201ey01tqgggd4av1",
+      "pubDate": "Sun, 29 Nov 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/BbyDSAoBbBkecdRhHA245.jpg",
+      "duration": 82,
+      "spotifyLink": "https://open.spotify.com/episode/2sG8ZhEIAE1gOaUxF3n9CB",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000804843218"
+    },
     {
       "id": "cmx1w300006ss01x8d61ocaq9",
       "title": "倒立吃飯的海邊小火山：藤壺的驚奇一生｜VIP.65",
@@ -118,7 +128,7 @@
       "firstoryLink": "https://open.firstory.fm/story/cmw6er8gj00zh01w574boa4oj",
       "pubDate": "Mon, 09 Nov 2026 22:00:00 GMT",
       "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/SFcUekk17r4dwXhDDLgi7.jpg",
-      "duration": 1237,
+      "duration": 1095,
       "spotifyLink": "https://open.spotify.com/episode/4bgzT5Ru4xfMBfibbxrajB",
       "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000801076620"
     },
