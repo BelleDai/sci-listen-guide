@@ -7,7 +7,6 @@ import { cache } from "react";
 import type { EpisodeData } from "@/components/episode/EpisodeView";
 import { getAllPublishedEpisodes } from "@/lib/episodes";
 import { getGuideEpisodeLabel, getPodcastDisplayTitle } from "@/lib/podcast";
-import { UNIVERSE_SITE } from "@/lib/site";
 
 export type GuideSummary = {
   id: string;
@@ -61,32 +60,3 @@ export const getGuides = cache(async (): Promise<GuideSummary[]> => {
     .map(toGuideSummary)
     .sort((a, b) => (b.pubDate?.getTime() ?? 0) - (a.pubDate?.getTime() ?? 0) || b.id.localeCompare(a.id, undefined, { numeric: true }));
 });
-
-function spotifyEpisodeId(url: unknown) {
-  return typeof url === "string" ? url.match(/open\.spotify\.com\/episode\/([A-Za-z0-9]+)/)?.[1] : undefined;
-}
-
-/**
- * Spotify 單集 id → 宇宙群島的單集頁（play.kidsci.app/ep/<代碼>/）。
- * 伴讀 id 和宇宙群島的集數代碼不同，用同一集的 Spotify 連結對起來；讀不到就回傳空表，不讓 build 失敗。
- */
-export const getUniverseEpisodePages = cache(async (): Promise<Map<string, string>> => {
-  const pages = new Map<string, string>();
-  try {
-    const res = await fetch(new URL("data/catalog.json", UNIVERSE_SITE), { signal: AbortSignal.timeout(10_000) });
-    if (!res.ok) throw new Error(`catalog.json HTTP ${res.status}`);
-    const catalog = (await res.json()) as { episodes?: { code?: string; listen?: { spotify?: string } }[] };
-    for (const ep of catalog.episodes ?? []) {
-      const id = spotifyEpisodeId(ep.listen?.spotify);
-      if (id && ep.code) pages.set(id, new URL(`ep/${ep.code}/`, UNIVERSE_SITE).toString());
-    }
-  } catch (error) {
-    console.warn("[guides] 讀不到宇宙群島的集數資料，伴讀頁先不連到宇宙群島：", error);
-  }
-  return pages;
-});
-
-export async function getUniverseEpisodePage(spotifyUrl: unknown) {
-  const id = spotifyEpisodeId(spotifyUrl);
-  return id ? (await getUniverseEpisodePages()).get(id) : undefined;
-}

@@ -3,14 +3,17 @@ import PodcastBrowser from "@/components/home/PodcastBrowser";
 import PodcastPlatformBar from "@/components/home/PodcastPlatformBar";
 import type { PodcastPlatform } from "@/lib/home-content";
 import type { PodcastListItem } from "@/types/podcast-list";
+import type { EpisodeLinks } from "@/types/episode-links";
 
 interface Props {
   latestEpisodes: PodcastListItem[];
   guideByGuid: Record<string, string>;
+  /** 最新集數的宇宙群島／實驗遊戲連結（伺服器端算好，搜尋引擎看得到） */
+  episodeLinks: Record<string, EpisodeLinks>;
   platforms: PodcastPlatform[];
 }
 
-export default function PodcastSection({ latestEpisodes, guideByGuid, platforms }: Props) {
+export default function PodcastSection({ latestEpisodes, guideByGuid, episodeLinks, platforms }: Props) {
   return (
     <section
       id="podcast"
@@ -29,7 +32,7 @@ export default function PodcastSection({ latestEpisodes, guideByGuid, platforms 
         <PodcastPlatformBar platforms={platforms} />
 
         <div className="mt-8 sm:mt-9">
-          <PodcastBrowser latestEpisodes={latestEpisodes} guideByGuid={guideByGuid} />
+          <PodcastBrowser latestEpisodes={latestEpisodes} guideByGuid={guideByGuid} latestLinks={episodeLinks} />
         </div>
       </div>
     </section>

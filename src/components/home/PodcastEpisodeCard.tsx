@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, Radio } from "lucide-react";
+import { BookOpen, FlaskConical, Orbit, Radio } from "lucide-react";
 import { AppleIcon, SpotifyIcon } from "@/components/home/PlatformIcons";
+import type { EpisodeLinks } from "@/types/episode-links";
 import type { PodcastListItem } from "@/types/podcast-list";
+import { withUtm } from "@/lib/site";
 import { trackOutboundClick, trackPodcastEpisodeClick } from "@/lib/analytics";
 import {
   formatPodcastDate,
@@ -46,20 +48,26 @@ function getListenLinks(episode: PodcastListItem): ListenLink[] {
   return links;
 }
 
+/** 連到宇宙群島／實驗遊戲的外框按鈕（和「科普伴讀」同一種樣式） */
+const siteLinkClass =
+  "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 sm:text-sm";
+
 interface Props {
   episode: PodcastListItem;
   guideId?: string;
+  /** 這一集在宇宙群島的單集頁、搭配的實驗遊戲（沒有就不顯示按鈕） */
+  links?: EpisodeLinks;
   source: "home_latest" | "home_search";
   variant?: "featured" | "compact";
 }
 
-export default function PodcastEpisodeCard({ episode, guideId, source, variant = "compact" }: Props) {
+export default function PodcastEpisodeCard({ episode, guideId, links, source, variant = "compact" }: Props) {
   const episodeLabel = getPodcastEpisodeLabel(episode.title);
   const displayTitle = getPodcastDisplayTitle(episode.title);
   const meta = [formatPodcastDate(episode.pubDate, source === "home_search"), formatPodcastDuration(episode.duration)]
     .filter(Boolean)
     .join(" · ");
-  const links = getListenLinks(episode);
+  const listenLinks = getListenLinks(episode);
   const featured = variant === "featured";
 
   return (
@@ -104,7 +112,7 @@ export default function PodcastEpisodeCard({ episode, guideId, source, variant =
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {links.map((link) => (
+          {listenLinks.map((link) => (
             <a
               key={link.platform}
               href={link.href}
@@ -134,6 +142,33 @@ export default function PodcastEpisodeCard({ episode, guideId, source, variant =
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               科普伴讀
             </Link>
+          )}
+          {links?.lab && (
+            <a
+              href={withUtm(links.lab.url, "episode_card")}
+              aria-label={`玩「${displayTitle}」的實驗遊戲：${links.lab.title}`}
+              title={links.lab.title}
+              onClick={() =>
+                trackPodcastEpisodeClick({ episodeId: episode.id, episodeTitle: episode.title, platform: "lab", source })
+              }
+              className={`${siteLinkClass} border-secondary/45 text-secondary hover:bg-secondary/15 focus-visible:ring-secondary`}
+            >
+              <FlaskConical className="h-4 w-4" aria-hidden="true" />
+              玩實驗
+            </a>
+          )}
+          {links?.universe && (
+            <a
+              href={withUtm(links.universe, "episode_card")}
+              aria-label={`到宇宙群島看「${displayTitle}」`}
+              onClick={() =>
+                trackPodcastEpisodeClick({ episodeId: episode.id, episodeTitle: episode.title, platform: "universe", source })
+              }
+              className={`${siteLinkClass} border-white/30 text-white/85 hover:bg-white/10 focus-visible:ring-white`}
+            >
+              <Orbit className="h-4 w-4" aria-hidden="true" />
+              宇宙群島
+            </a>
           )}
         </div>
       </div>

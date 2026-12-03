@@ -28,6 +28,7 @@ import HeroSection from "@/components/home/HeroSection";
 import PodcastSection from "@/components/home/PodcastSection";
 import UniverseSection from "@/components/home/UniverseSection";
 import { getUniverseGroups, universeLink } from "@/lib/universe";
+import { getEpisodeLinksByGuid } from "@/lib/episode-links";
 import InteractiveLabsSection from "@/components/home/InteractiveLabsSection";
 import SolarStarSection from "@/components/home/SolarStarSection";
 import LearningResourcesSection, {
@@ -159,6 +160,7 @@ export default async function Home() {
     0,
     LATEST_PODCAST_COUNT
   );
+  const latestEpisodeLinks = await getEpisodeLinksByGuid(latestPodcastEpisodes);
   const guideByGuid = Object.fromEntries(
     searchIndex.flatMap((ep) => (ep.firstoryGuid ? [[ep.firstoryGuid, ep.id]] : []))
   );
@@ -193,6 +195,7 @@ export default async function Home() {
         <PodcastSection
           latestEpisodes={latestPodcastEpisodes}
           guideByGuid={guideByGuid}
+          episodeLinks={latestEpisodeLinks}
           platforms={siteLinks.podcastPlatforms}
         />
 

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Loader2, Search, X } from "lucide-react";
 import PodcastEpisodeCard from "@/components/home/PodcastEpisodeCard";
+import type { EpisodeLinks, EpisodeLinksJson } from "@/types/episode-links";
 import type { PodcastListItem, PodcastListJson } from "@/types/podcast-list";
 import { searchPodcastEpisodes, sortPodcastEpisodesByDate } from "@/lib/podcast";
 
@@ -14,14 +15,18 @@ interface Props {
   latestEpisodes: PodcastListItem[];
   /** firstoryGuid → 伴讀 id，用來在節目卡片上顯示伴讀入口 */
   guideByGuid: Record<string, string>;
+  /** 最新集數 → 宇宙群島單集頁、實驗遊戲（伺服器端算好）；搜尋時另外下載 /episode-links.json 補齊全部集數 */
+  latestLinks: Record<string, EpisodeLinks>;
 }
 
 /** Podcast 區塊：預設顯示最新集數，輸入關鍵字後改顯示搜尋結果 */
-export default function PodcastBrowser({ latestEpisodes, guideByGuid }: Props) {
+export default function PodcastBrowser({ latestEpisodes, guideByGuid, latestLinks }: Props) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<LoadStatus>("idle");
   const [allEpisodes, setAllEpisodes] = useState<PodcastListItem[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [allLinks, setAllLinks] = useState<Record<string, EpisodeLinks>>({});
+  const linksFor = (id: string) => allLinks[id] ?? latestLinks[id];
 
   const fetchEpisodes = () => {
     setStatus("loading");
@@ -35,6 +40,13 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid }: Props) {
         setStatus("ready");
       })
       .catch(() => setStatus("error"));
+    // 宇宙群島／實驗遊戲按鈕的對照表；讀不到只是不顯示按鈕，不影響搜尋
+    fetch("/episode-links.json")
+      .then((res) => (res.ok ? (res.json() as Promise<EpisodeLinksJson>) : null))
+      .then((data) => {
+        if (data?.episodes) setAllLinks(data.episodes);
+      })
+      .catch(() => {});
   };
 
   // 第一次聚焦或輸入時才下載完整節目列表（CDN 靜態檔，不經 Firestore）
@@ -115,12 +127,19 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid }: Props) {
             <PodcastEpisodeCard
               episode={latestEpisodes[0]}
               guideId={guideByGuid[latestEpisodes[0].id]}
+              links={linksFor(latestEpisodes[0].id)}
               source="home_latest"
               variant="featured"
             />
             <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
               {latestEpisodes.slice(1).map((episode) => (
-                <PodcastEpisodeCard key={episode.id} episode={episode} guideId={guideByGuid[episode.id]} source="home_latest" />
+                <PodcastEpisodeCard
+                  key={episode.id}
+                  episode={episode}
+                  guideId={guideByGuid[episode.id]}
+                  links={linksFor(episode.id)}
+                  source="home_latest"
+                />
               ))}
             </div>
           </div>
@@ -156,7 +175,13 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid }: Props) {
           <p className="mb-3 text-sm text-white/70">找到 {results.length} 集</p>
           <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
             {results.slice(0, visibleCount).map((episode) => (
-              <PodcastEpisodeCard key={episode.id} episode={episode} guideId={guideByGuid[episode.id]} source="home_search" />
+              <PodcastEpisodeCard
+                key={episode.id}
+                episode={episode}
+                guideId={guideByGuid[episode.id]}
+                links={linksFor(episode.id)}
+                source="home_search"
+              />
             ))}
           </div>
           {results.length > visibleCount && (

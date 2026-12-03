@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getEpisodeGameId } from "@/components/games/core/episodeQuizzes";
 import GuideDetails from "@/components/episode/GuideDetails";
-import { getGuides, getUniverseEpisodePage, plainText, truncate } from "@/lib/guides";
+import { getEpisodeLinks, type EpisodeLinks } from "@/lib/episode-links";
+import { getGuides, plainText, truncate } from "@/lib/guides";
 import {
   absoluteUrl,
   jsonLd,
@@ -125,7 +126,8 @@ function guideDescription(episode: EpisodeData) {
  * 伴讀頁的結構化資料：這一頁是某一集 Podcast 的學習資源（LearningResource，about → PodcastEpisode），
  * 出版者是科學好好聽（和宇宙群島、實驗遊戲共用同一個 @id），名詞解釋寫成 DefinedTermSet，再加上麵包屑。
  */
-function buildStructuredData(episode: EpisodeData, universePage?: string) {
+function buildStructuredData(episode: EpisodeData, links: EpisodeLinks) {
+  const universePage = links.universe;
   const url = `${SITE_URL}/guide/${episode.id}`;
   const image = episode.Cover ? absoluteUrl(episode.Cover) : undefined;
   const listen = [episode.Spotify, episode.ApplePodcast].filter((u): u is string => typeof u === "string" && u.startsWith("https://"));
@@ -143,6 +145,10 @@ function buildStructuredData(episode: EpisodeData, universePage?: string) {
     ...(listen.length || universePage ? { sameAs: [...listen, ...(universePage ? [universePage] : [])] } : {}),
     ...(pubDate ? { datePublished: pubDate } : {}),
     partOfSeries: { "@id": PODCAST_ID },
+    // 和宇宙群島單集頁、實驗遊戲頁用同一組 @id：這一集 → 延伸的實驗遊戲
+    ...(links.lab
+      ? { subjectOf: { "@type": "LearningResource", "@id": `${links.lab.url}#game`, url: links.lab.url, name: links.lab.title } }
+      : {}),
   };
 
   return {
@@ -210,7 +216,7 @@ export default async function EpisodePage(props: { params: Promise<{ id: string 
   // We should update EpisodeView to accept `searchIndex`.
 
   const gameId = getEpisodeGameId(params.id);
-  const universePage = await getUniverseEpisodePage(episodeData.Spotify);
+  const links = await getEpisodeLinks(episodeData.Spotify);
 
   // 「更多科普伴讀」：依上架時間，前後各取幾篇（每篇都會被別篇連到）
   const guides = await getGuides();
@@ -223,10 +229,10 @@ export default async function EpisodePage(props: { params: Promise<{ id: string 
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLd(buildStructuredData(episodeData, universePage)) }}
+        dangerouslySetInnerHTML={{ __html: jsonLd(buildStructuredData(episodeData, links)) }}
       />
       <EpisodeView episodeData={episodeData} searchIndex={searchIndex} gameId={gameId} />
-      <GuideDetails episode={episodeData} universePage={universePage} related={related} />
+      <GuideDetails episode={episodeData} links={links} related={related} />
     </>
   );
 }

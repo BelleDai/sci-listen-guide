@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { EpisodeData } from "@/components/episode/EpisodeView";
+import type { EpisodeLinks } from "@/lib/episode-links";
 import { plainText, type GuideSummary } from "@/lib/guides";
+import { withUtm } from "@/lib/site";
 
 /**
  * 伴讀頁最下面的「本集重點整理」：伺服器端產生的靜態 HTML。
@@ -10,11 +12,11 @@ import { plainText, type GuideSummary } from "@/lib/guides";
  */
 export default function GuideDetails({
   episode,
-  universePage,
+  links,
   related,
 }: {
   episode: EpisodeData;
-  universePage?: string;
+  links: EpisodeLinks;
   related: GuideSummary[];
 }) {
   const takeaways = (episode.KeyTakeaway ?? []).filter((k) => k?.content);
@@ -31,6 +33,44 @@ export default function GuideDetails({
       aria-labelledby="guide-details-title"
       className="mx-auto w-full max-w-3xl px-4 pb-16 pt-4 text-sm leading-7 text-foreground/80 sm:text-base"
     >
+      {(links.lab || links.universe) && (
+        <nav aria-labelledby="guide-next-title" className="glass-card mb-6 rounded-2xl p-5 sm:p-6">
+          <h2 id="guide-next-title" className="text-base font-bold text-foreground sm:text-lg">
+            聽完來玩
+          </h2>
+          <ul className="mt-3 flex flex-col gap-3 sm:flex-row">
+            {links.lab && (
+              <li className="flex-1">
+                <a
+                  href={withUtm(links.lab.url, "guide_page")}
+                  className="flex h-full min-h-11 items-center gap-3 rounded-xl bg-secondary/15 px-4 py-3 font-semibold text-foreground transition-colors hover:bg-secondary/25"
+                >
+                  <span className="text-2xl" aria-hidden="true">🎮</span>
+                  <span>
+                    <span className="block text-xs font-bold text-secondary">實驗遊戲</span>
+                    {links.lab.title}
+                  </span>
+                </a>
+              </li>
+            )}
+            {links.universe && (
+              <li className="flex-1">
+                <a
+                  href={withUtm(links.universe, "guide_page")}
+                  className="flex h-full min-h-11 items-center gap-3 rounded-xl bg-accent/10 px-4 py-3 font-semibold text-foreground transition-colors hover:bg-accent/20"
+                >
+                  <span className="text-2xl" aria-hidden="true">🏝️</span>
+                  <span>
+                    <span className="block text-xs font-bold text-accent">宇宙群島</span>
+                    看這一集住在哪座島
+                  </span>
+                </a>
+              </li>
+            )}
+          </ul>
+        </nav>
+      )}
+
       <details className="glass-card rounded-2xl p-5 sm:p-6">
         <summary className="cursor-pointer select-none font-bold text-foreground">
           <h2 id="guide-details-title" className="inline text-base sm:text-lg">
@@ -84,7 +124,7 @@ export default function GuideDetails({
         </div>
       </details>
 
-      {(listen.length > 0 || universePage) && (
+      {listen.length > 0 && (
         <nav aria-label="收聽這一集" className="mt-6">
           <h2 className="mb-1 font-bold text-foreground">收聽這一集</h2>
           <ul className="flex flex-wrap gap-x-5 gap-y-1">
@@ -95,13 +135,6 @@ export default function GuideDetails({
                 </a>
               </li>
             ))}
-            {universePage && (
-              <li>
-                <a href={universePage} className="underline underline-offset-4 hover:text-foreground">
-                  在宇宙群島看這一集
-                </a>
-              </li>
-            )}
           </ul>
         </nav>
       )}

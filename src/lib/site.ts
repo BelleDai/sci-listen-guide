@@ -36,3 +36,15 @@ export function absoluteUrl(path: string) {
 export function jsonLd(data: unknown) {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
+
+/**
+ * 從母站連到宇宙群島／實驗遊戲時加上 utm 參數，兩個子站的 GA 才看得出「母站帶來多少人、從哪個位置來」。
+ * campaign 是連結位置，例如 episode_card、guide_page。
+ */
+export function withUtm(url: string, campaign: string) {
+  const u = new URL(url);
+  u.searchParams.set("utm_source", "kidsci_home");
+  u.searchParams.set("utm_medium", "referral");
+  u.searchParams.set("utm_campaign", campaign);
+  return u.toString();
+}

@@ -27,3 +27,12 @@ kidsci.app 和 科學好好聽.app 連到同一個 Firebase Hosting 網站。為
 在 Firebase 控制台 → Hosting → 網域 → kidsci.app → 編輯，設成「將這個網域重新導向至其他網域：xn--5usa33m461dd8g.app」：
 整站 301、保留路徑（kidsci.app/guide/130 → 科學好好聽.app/guide/130）。這是控制台設定，不在 firebase.json 裡。
 `firebase.json` 的 `/lab/**` 轉址仍優先生效（kidsci.app/lab/x → lab.kidsci.app/x）。
+
+## 母站 → 宇宙群島、實驗遊戲（2026-12-03）
+每一集的「🎮 玩實驗」「宇宙群島」按鈕（首頁最新節目、節目搜尋結果）和伴讀頁的「聽完來玩」，
+都在 build 時讀 `https://play.kidsci.app/data/catalog.json`，用同一集的 Spotify 單集 id 對起來（`src/lib/episode-links.ts`）。
+- 不用手動維護：lab 用 `register.py` 登記搭配集數 → 宇宙群島每日流程更新 catalog.json → 母站下次 build 自動出現按鈕。
+- 全部集數的對照表在 build 時輸出成 `/episode-links.json`，首頁搜尋時和 `/podcast-list.json` 一起下載。
+- 連結帶 `utm_source=kidsci_home`、`utm_campaign=episode_card｜guide_page`，在宇宙群島和實驗遊戲的 GA 可看到母站帶來的流量；
+  母站 GA 的 `podcast_episode_click` 事件 `podcast_platform` 為 `lab`／`universe`。
+- 讀不到 catalog.json 時按鈕不顯示，build 不會失敗。
