@@ -31,6 +31,18 @@
         ]
       }
     ],
-    "trailingSlash": false
+    "trailingSlash": false,
+    "redirects": [
+      {
+        "source": "/lab",
+        "destination": "https://lab.kidsci.app/",
+        "type": 301
+      },
+      {
+        "source": "/lab/:path*",
+        "destination": "https://lab.kidsci.app/:path*",
+        "type": 301
+      }
+    ]
   }
 }

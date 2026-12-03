@@ -19,3 +19,5 @@
 - `firebase.json` 沒有「全部導回 index.html」的 rewrite：不存在的網址要回 404（之前會回 200＋首頁，Google 視為軟 404），
   `trailingSlash: false` 讓 `/guide/130/` 轉到 `/guide/130`。
 - 每一頁都要有 canonical（同一份網站也掛在 kidsci.app）。新增頁面時在 metadata 加 `alternates: { canonical: "/路徑" }`。
+- `firebase.json` 的 `redirects`：kidsci.app 以前（2026-10）在 `/lab/<實驗>/` 放實驗遊戲，Google 還記得這些網址；
+  現在一律 301 轉到 `https://lab.kidsci.app/<實驗>/`，不要刪。
