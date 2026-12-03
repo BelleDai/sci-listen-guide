@@ -32,6 +32,7 @@ export async function generateMetadata({ params }: EpisodeGamePageProps): Promis
   return {
     title: episode ? `${episode.name}｜科學好好聽` : '科學好好聽',
     description: '科學好好聽的遊戲基地，挑戰你的科學知識，看看你能不能通關！',
+    alternates: { canonical: `/games/${episodeId}` },
   };
 }
 

@@ -89,8 +89,9 @@ export async function getUniverseGroups(): Promise<UniverseGroup[]> {
 
 /** 宇宙群島連結；島不存在或參數改名時，宇宙群島會從母島出發，不會壞掉 */
 export function universeLink(isleId?: string) {
-  const url = new URL(UNIVERSE_URL);
-  if (isleId) url.searchParams.set("isle", isleId);
+  // 連到每座島的靜態介紹頁（play.kidsci.app/isle/<島>/），搜尋引擎能收錄；
+  // ?isle= 只是打開 3D 地圖的參數，Google 會把它當成首頁的重複網址
+  const url = new URL(isleId ? `isle/${isleId}/` : "", UNIVERSE_URL);
   url.searchParams.set("utm_source", "kidsci_home");
   url.searchParams.set("utm_medium", "referral");
   url.searchParams.set("utm_campaign", "universe_section");

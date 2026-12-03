@@ -1,0 +1,21 @@
+# 搜尋引擎與 AI 搜尋（SEO／GEO）
+
+2026-12-03 加入。科學好好聽.app、宇宙群島（play.kidsci.app）、實驗遊戲（lab.kidsci.app）三個網站共用同一個品牌實體。
+
+## build 時自動產生（不用手動維護）
+| 檔案 | 來源 | 用途 |
+|---|---|---|
+| `/robots.txt` | `src/app/robots.ts` | 全部爬蟲（含 GPTBot、ClaudeBot、PerplexityBot）都可讀，只擋 `/auth/` |
+| `/sitemap.xml` | `src/app/sitemap.ts` | 首頁、`/guide`、每一篇伴讀（含封面圖）、`/games` |
+| `/llms.txt` | `src/app/llms.txt/route.ts` | 給 AI 搜尋看的網站說明：節目介紹、收聽平台、全部伴讀、最新 30 集 |
+| `/guide` | `src/app/guide/page.tsx` | 全部伴讀的列表頁（伴讀頁原本只能從搜尋框找到，搜尋引擎連不到） |
+
+伴讀頁 `/guide/<id>`：canonical、結構化資料（LearningResource → PodcastEpisode、名詞解釋 DefinedTermSet、麵包屑），
+最下面的「給大人：本集重點整理」與「更多科普伴讀」是伺服器端產生的靜態文字（`src/components/episode/GuideDetails.tsx`）。
+
+## 不要改
+- 品牌的 `@id`：`https://xn--5usa33m461dd8g.app/#organization`（`ORGANIZATION_ID`，`src/lib/site.ts`）。宇宙群島和實驗遊戲的結構化資料用它當出版者。
+- `public/<32 位十六進位>.txt`：IndexNow 金鑰。部署流程用 `scripts/indexnow.mjs` 通知 Bing 有更新的網址（ChatGPT 搜尋、Copilot 用 Bing 的索引）。
+- `firebase.json` 沒有「全部導回 index.html」的 rewrite：不存在的網址要回 404（之前會回 200＋首頁，Google 視為軟 404），
+  `trailingSlash: false` 讓 `/guide/130/` 轉到 `/guide/130`。
+- 每一頁都要有 canonical（同一份網站也掛在 kidsci.app）。新增頁面時在 metadata 加 `alternates: { canonical: "/路徑" }`。

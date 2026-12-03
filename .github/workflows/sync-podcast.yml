@@ -105,9 +105,19 @@ jobs:
           NEXT_PUBLIC_GA_ID: ${{ secrets.NEXT_PUBLIC_GA_ID }}
         run: npm run build
 
+      # Step 5.5: 記下部署前線上的 sitemap.xml，部署後只通知有更新的網址
+      - name: Snapshot live sitemap for IndexNow
+        continue-on-error: true
+        run: node scripts/indexnow.mjs snapshot
+
       # Step 6: 部署到 Firebase Hosting
       - name: Deploy to Firebase Hosting
         env:
           GOOGLE_APPLICATION_CREDENTIALS: /tmp/firebase-sa.json
         run: |
           npx firebase-tools@latest deploy --only hosting --non-interactive --project sci-listen-guide
+
+      # Step 7: 通知 Bing 有新頁面（IndexNow；ChatGPT 搜尋、Copilot 用 Bing 的索引）。失敗不影響網站
+      - name: Notify search engines (IndexNow)
+        continue-on-error: true
+        run: node scripts/indexnow.mjs submit

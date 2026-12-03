@@ -83,9 +83,20 @@ jobs:
           FIREBASE_SERVICE_ACCOUNT_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
         run: echo "$FIREBASE_SERVICE_ACCOUNT_KEY" > /tmp/firebase-sa.json
 
+      - name: Snapshot live sitemap for IndexNow
+        if: ${{ steps.commit.outputs.changed == 'true' && inputs.deploy }}
+        continue-on-error: true
+        run: node scripts/indexnow.mjs snapshot
+
       - name: Deploy to Firebase Hosting
         if: ${{ steps.commit.outputs.changed == 'true' && inputs.deploy }}
         env:
           GOOGLE_APPLICATION_CREDENTIALS: /tmp/firebase-sa.json
         run: |
           npx firebase-tools@latest deploy --only hosting --non-interactive --project sci-listen-guide
+
+      # 通知 Bing 有更新的頁面（IndexNow）；失敗不影響網站
+      - name: Notify search engines (IndexNow)
+        if: ${{ steps.commit.outputs.changed == 'true' && inputs.deploy }}
+        continue-on-error: true
+        run: node scripts/indexnow.mjs submit

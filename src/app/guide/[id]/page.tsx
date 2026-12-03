@@ -1,8 +1,19 @@
 import { getAllPublishedEpisodes, parseFirestoreFields, PROJECT_ID, FIRESTORE_URL } from "@/lib/episodes";
-import EpisodeView, { EpisodeData } from "@/components/episode/EpisodeView";
+import EpisodeView, { type EpisodeData } from "@/components/episode/EpisodeView";
 import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { getEpisodeGameId } from "@/components/games/core/episodeQuizzes";
+import GuideDetails from "@/components/episode/GuideDetails";
+import { getGuides, getUniverseEpisodePage, plainText, truncate } from "@/lib/guides";
+import {
+  absoluteUrl,
+  jsonLd,
+  ORGANIZATION_ID,
+  PODCAST_ID,
+  SITE_NAME,
+  SITE_URL,
+  WEBSITE_ID,
+} from "@/lib/site";
 
 // Dynamic static generation
 export async function generateStaticParams() {
@@ -76,32 +87,109 @@ export async function generateMetadata(
     };
   }
 
-  // Use KeyTakeaway for description, joining them together
-  const rawDescription = episodeData.KeyTakeaway?.map((k) => k.content).join(" ") || "科學好好聽，科普伴讀。";
-  const plainTextDescription = rawDescription.replace(/[#*`_~>\[\]]/g, "").trim();
-  const description = plainTextDescription.length > 150 
-    ? plainTextDescription.slice(0, 150) + "..." 
-    : plainTextDescription;
-
+  const description = guideDescription(episodeData);
   const keywords = episodeData.Tags || [];
+  const title = `${episodeData.Title} | ${SITE_NAME}`;
+  const url = `/guide/${params.id}`;
 
   return {
-    title: `${episodeData.Title} | 科學好好聽`,
+    title,
     description,
     keywords,
+    // 同一份網站也掛在 kidsci.app；canonical 指回正式網域，避免被當成重複內容
+    alternates: { canonical: url },
     openGraph: {
-      title: `${episodeData.Title} | 科學好好聽`,
+      title,
       description,
+      url,
       images: [episodeData.Cover],
       type: "article",
       tags: keywords,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${episodeData.Title} | 科學好好聽`,
+      title,
       description,
       images: [episodeData.Cover],
     },
+  };
+}
+
+/** meta description：用前幾個重點串成 150 字內的介紹 */
+function guideDescription(episode: EpisodeData) {
+  const text = plainText(episode.KeyTakeaway?.map((k) => k.content).join(" "));
+  return text ? truncate(text, 150) : `${SITE_NAME}科普伴讀：${episode.Title}`;
+}
+
+/**
+ * 伴讀頁的結構化資料：這一頁是某一集 Podcast 的學習資源（LearningResource，about → PodcastEpisode），
+ * 出版者是科學好好聽（和宇宙群島、實驗遊戲共用同一個 @id），名詞解釋寫成 DefinedTermSet，再加上麵包屑。
+ */
+function buildStructuredData(episode: EpisodeData, universePage?: string) {
+  const url = `${SITE_URL}/guide/${episode.id}`;
+  const image = episode.Cover ? absoluteUrl(episode.Cover) : undefined;
+  const listen = [episode.Spotify, episode.ApplePodcast].filter((u): u is string => typeof u === "string" && u.startsWith("https://"));
+  const glossary = (episode.Glossary ?? []).filter((g) => g?.term);
+  const takeaways = (episode.KeyTakeaway ?? []).map((k) => plainText(k?.content)).filter(Boolean);
+  const pubDate = typeof episode.pubDate === "string" && !Number.isNaN(Date.parse(episode.pubDate))
+    ? new Date(episode.pubDate).toISOString()
+    : undefined;
+
+  const podcastEpisode = {
+    "@type": "PodcastEpisode",
+    ...(universePage ? { "@id": `${universePage}#episode` } : {}),
+    name: episode.Title,
+    url: universePage ?? listen[0],
+    ...(listen.length || universePage ? { sameAs: [...listen, ...(universePage ? [universePage] : [])] } : {}),
+    ...(pubDate ? { datePublished: pubDate } : {}),
+    partOfSeries: { "@id": PODCAST_ID },
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LearningResource",
+        "@id": `${url}#guide`,
+        url,
+        name: episode.Title,
+        description: guideDescription(episode),
+        ...(image ? { image } : {}),
+        inLanguage: "zh-TW",
+        learningResourceType: "科普伴讀",
+        educationalUse: "親子共讀",
+        typicalAgeRange: "4-12",
+        audience: { "@type": "EducationalAudience", educationalRole: "student", audienceType: "4–12 歲兒童與家長" },
+        isAccessibleForFree: true,
+        ...(episode.Tags?.length ? { keywords: episode.Tags.join(", ") } : {}),
+        ...(takeaways.length ? { teaches: takeaways } : {}),
+        ...(pubDate ? { datePublished: pubDate } : {}),
+        publisher: { "@id": ORGANIZATION_ID },
+        isPartOf: { "@id": WEBSITE_ID },
+        about: podcastEpisode,
+        ...(glossary.length
+          ? {
+              hasPart: {
+                "@type": "DefinedTermSet",
+                name: `${episode.Title}：名詞解釋`,
+                hasDefinedTerm: glossary.map((g) => ({
+                  "@type": "DefinedTerm",
+                  name: g.term,
+                  description: plainText(g.explanation || g.definition),
+                })),
+              },
+            }
+          : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: SITE_NAME, item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "科普伴讀", item: `${SITE_URL}/guide` },
+          { "@type": "ListItem", position: 3, name: episode.Title, item: url },
+        ],
+      },
+    ],
   };
 }
 
@@ -122,6 +210,23 @@ export default async function EpisodePage(props: { params: Promise<{ id: string 
   // We should update EpisodeView to accept `searchIndex`.
 
   const gameId = getEpisodeGameId(params.id);
+  const universePage = await getUniverseEpisodePage(episodeData.Spotify);
 
-  return <EpisodeView episodeData={episodeData} searchIndex={searchIndex} gameId={gameId} />;
+  // 「更多科普伴讀」：依上架時間，前後各取幾篇（每篇都會被別篇連到）
+  const guides = await getGuides();
+  const index = guides.findIndex((guide) => guide.id === episodeData.id);
+  const others = guides.filter((guide) => guide.id !== episodeData.id);
+  const start = Math.max(0, Math.min(Math.max(index, 0) - 3, others.length - 6));
+  const related = others.slice(start, start + 6);
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(buildStructuredData(episodeData, universePage)) }}
+      />
+      <EpisodeView episodeData={episodeData} searchIndex={searchIndex} gameId={gameId} />
+      <GuideDetails episode={episodeData} universePage={universePage} related={related} />
+    </>
+  );
 }

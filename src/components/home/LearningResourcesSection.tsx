@@ -23,14 +23,6 @@ function useTaipeiDateKey(): string | null {
   return useSyncExternalStore(noopSubscribe, () => getTaipeiDateKey(), () => null);
 }
 
-/** 打開 Header 的搜尋面板（列出全部伴讀與節目） */
-function openHeaderSearch() {
-  const button = document.querySelector<HTMLButtonElement>('header button[aria-label="展開搜尋"]');
-  if (!button) return;
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  window.setTimeout(() => button.click(), 200);
-}
-
 function SkeletonCards({ className }: { className: string }) {
   return (
     <>
@@ -81,14 +73,13 @@ export default function LearningResourcesSection({ guides, gameGroups }: Props) 
               <BookOpen className="h-5 w-5 text-accent" aria-hidden="true" />
               今日科普伴讀
             </h3>
-            <button
-              type="button"
-              onClick={openHeaderSearch}
+            <Link
+              href="/guide"
               className="inline-flex min-h-11 items-center gap-1 rounded-full px-1 text-sm font-semibold text-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               瀏覽全部伴讀
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+            </Link>
           </div>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {dailyGuides.length === 0 ? (
