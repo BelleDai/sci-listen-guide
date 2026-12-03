@@ -18,6 +18,12 @@
 - `public/<32 位十六進位>.txt`：IndexNow 金鑰。部署流程用 `scripts/indexnow.mjs` 通知 Bing 有更新的網址（ChatGPT 搜尋、Copilot 用 Bing 的索引）。
 - `firebase.json` 沒有「全部導回 index.html」的 rewrite：不存在的網址要回 404（之前會回 200＋首頁，Google 視為軟 404），
   `trailingSlash: false` 讓 `/guide/130/` 轉到 `/guide/130`。
-- 每一頁都要有 canonical（同一份網站也掛在 kidsci.app）。新增頁面時在 metadata 加 `alternates: { canonical: "/路徑" }`。
+- 每一頁都要有 canonical（Firebase 預設網域 sci-listen-guide.web.app／firebaseapp.com 也會顯示同一份網站）。新增頁面時在 metadata 加 `alternates: { canonical: "/路徑" }`。
 - `firebase.json` 的 `redirects`：kidsci.app 以前（2026-10）在 `/lab/<實驗>/` 放實驗遊戲，Google 還記得這些網址；
   現在一律 301 轉到 `https://lab.kidsci.app/<實驗>/`，不要刪。
+
+## kidsci.app（2026-12-03）
+kidsci.app 和 科學好好聽.app 連到同一個 Firebase Hosting 網站。為了不讓兩個網域互相分票，
+在 Firebase 控制台 → Hosting → 網域 → kidsci.app → 編輯，設成「將這個網域重新導向至其他網域：xn--5usa33m461dd8g.app」：
+整站 301、保留路徑（kidsci.app/guide/130 → 科學好好聽.app/guide/130）。這是控制台設定，不在 firebase.json 裡。
+`firebase.json` 的 `/lab/**` 轉址仍優先生效（kidsci.app/lab/x → lab.kidsci.app/x）。
