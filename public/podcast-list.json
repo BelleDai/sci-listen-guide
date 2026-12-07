@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-06T08:31:18.656Z",
-  "count": 240,
+  "updatedAt": "2026-12-07T09:23:22.542Z",
+  "count": 241,
   "episodes": [
+    {
+      "id": "cmxb8ffmh0f2001wm8boqe58i",
+      "title": "繁星鯊奇遇記：海洋溫柔巨人的超能力與星空密碼｜EP.260",
+      "firstoryLink": "https://open.firstory.fm/story/cmxb8ffmh0f2001wm8boqe58i",
+      "pubDate": "Sat, 05 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/PXIk5P_PPrFGe6pmxj_l-.jpg",
+      "duration": 1387,
+      "spotifyLink": "https://open.spotify.com/episode/6xQckmEKXSEt3Y1tuKgbsc",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000805945134"
+    },
     {
       "id": "cmx1wa35x08ar01vg51ya0i0n",
       "title": "自然界的土木工程大師：河狸與牠們的太空級水壩｜EP.259",
