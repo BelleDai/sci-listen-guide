@@ -11,6 +11,7 @@ import {
   getEpisodeQuiz,
   type StageCategory,
 } from '@/components/games/core/episodeQuizzes';
+import { buildOpenGraph } from '@/lib/site';
 import stageCategories from '../../../../public/stage_1_categories.json';
 
 type EpisodeGamePageProps = {
@@ -28,11 +29,15 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: EpisodeGamePageProps): Promise<Metadata> {
   const { episodeId } = await params;
   const episode = typedIndex.find((item) => item.episodeId === episodeId);
+  const title = episode ? `${episode.name}｜科學好好聽` : '科學好好聽';
+  const description = '科學好好聽的兒童科學闖關小遊戲，挑戰你的科學知識，看看你能不能通關！';
 
   return {
-    title: episode ? `${episode.name}｜科學好好聽` : '科學好好聽',
-    description: '科學好好聽的遊戲基地，挑戰你的科學知識，看看你能不能通關！',
+    title,
+    description,
+    robots: { index: false, follow: true },
     alternates: { canonical: `/games/${episodeId}` },
+    openGraph: buildOpenGraph({ title, description, url: `/games/${episodeId}` }),
   };
 }
 

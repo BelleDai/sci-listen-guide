@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Header, { type HeaderNavItem } from "@/components/episode/Header";
 import {
+  buildOpenGraph,
   DEFAULT_SHARE_IMAGE,
   jsonLd,
   LAB_SITE,
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
   title: HOME_TITLE,
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { title: HOME_TITLE, description: SITE_DESCRIPTION, url: "/" },
+  openGraph: buildOpenGraph({ title: HOME_TITLE, description: SITE_DESCRIPTION, url: "/" }),
 };
 
 /**

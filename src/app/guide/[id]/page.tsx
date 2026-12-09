@@ -8,6 +8,7 @@ import { getEpisodeLinks, type EpisodeLinks } from "@/lib/episode-links";
 import { getGuides, plainText, truncate } from "@/lib/guides";
 import {
   absoluteUrl,
+  buildOpenGraph,
   jsonLd,
   ORGANIZATION_ID,
   PODCAST_ID,
@@ -99,14 +100,14 @@ export async function generateMetadata(
     keywords,
     // 同一份網站也掛在 kidsci.app；canonical 指回正式網域，避免被當成重複內容
     alternates: { canonical: url },
-    openGraph: {
+    openGraph: buildOpenGraph({
       title,
       description,
       url,
       images: [episodeData.Cover],
       type: "article",
       tags: keywords,
-    },
+    }),
     twitter: {
       card: "summary_large_image",
       title,

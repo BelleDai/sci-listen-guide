@@ -5,7 +5,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { DEFAULT_SHARE_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "G-JCSL79SFSD";
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim() || "G-JCSL79SFSD";
 
 const inter = Inter({ subsets: ["latin"] });
 

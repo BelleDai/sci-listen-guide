@@ -186,7 +186,7 @@ export default function SolarStarSection({ title, description, moreLink, videos 
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={thumbnailUrl(active.youtubeId, "hqdefault")}
-                      alt=""
+                      alt={`${active.title} 影片縮圖`}
                       loading="lazy"
                       decoding="async"
                       className="h-full w-full object-cover opacity-90 transition group-hover:opacity-100"
@@ -227,7 +227,7 @@ export default function SolarStarSection({ title, description, moreLink, videos 
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={thumbnailUrl(video.youtubeId, "mqdefault")}
-                            alt=""
+                            alt={`${video.title} 影片縮圖`}
                             loading="lazy"
                             decoding="async"
                             className="h-full w-full object-cover"
