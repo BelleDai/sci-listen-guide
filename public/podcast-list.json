@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-08T11:36:21.360Z",
-  "count": 241,
+  "updatedAt": "2026-12-09T03:54:26.114Z",
+  "count": 242,
   "episodes": [
+    {
+      "id": "cmxba10u601dx01zu4u835mok",
+      "title": "地球板塊系列(上)｜地球大拼圖：板塊的三種碰撞遊戲｜EP.128",
+      "firstoryLink": "https://open.firstory.fm/story/cmxba10u601dx01zu4u835mok",
+      "pubDate": "Mon, 07 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/X9kbZEQSCrRitey2d4QkM.jpg",
+      "duration": 913,
+      "spotifyLink": "https://open.spotify.com/episode/3A1RvLHf7rHNsnkv3QNpGZ",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000806454612"
+    },
     {
       "id": "cmxb8ffmh0f2001wm8boqe58i",
       "title": "繁星鯊奇遇記：海洋溫柔巨人的超能力與星空密碼｜EP.260",
