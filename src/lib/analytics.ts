@@ -11,8 +11,22 @@ type GTagEvent = {
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
   }
 }
+
+const trackMeta = (
+  command: "track" | "trackCustom",
+  eventName: string,
+  params?: GTagEvent
+): void => {
+  if (typeof window === "undefined" || typeof window.fbq !== "function") return;
+  try {
+    window.fbq(command, eventName, params);
+  } catch {
+    // ignore if blocked
+  }
+};
 
 export const trackEvent = (
   eventName: string,
@@ -29,13 +43,19 @@ export const trackEvent = (
 // ── Convenience wrappers ───────────────────────────────────────────
 
 /** Called when user lands on the Episode page */
-export const trackEpisodeLanded = (episodeId: string, episodeTitle: string, source?: string) =>
+export const trackEpisodeLanded = (episodeId: string, episodeTitle: string, source?: string) => {
   trackEvent("episode_landed", {
     episode_id: episodeId,
     episode_title: episodeTitle,
     entry_source: source || "search", // Original registered name
     episode_entry_source: source || "search", // Backup / renamed name
   });
+  trackMeta("track", "ViewContent", {
+    content_type: "science_guide",
+    content_name: episodeTitle,
+    episode_id: episodeId,
+  });
+};
 
 /** Called whenever the user clicks "下一步" and reaches a new Section */
 export const trackEpisodeStep = (step: number, episodeId: string, episodeTitle: string) =>
@@ -46,11 +66,15 @@ export const trackEpisodeStep = (step: number, episodeId: string, episodeTitle: 
   });
 
 /** Called when user clicks the final CTA "任務達成" button */
-export const trackEpisodeCompleted = (episodeId: string, episodeTitle: string) =>
+export const trackEpisodeCompleted = (episodeId: string, episodeTitle: string) => {
   trackEvent("episode_completed", {
     episode_id: episodeId,
     episode_title: episodeTitle,
   });
+  trackMeta("trackCustom", "GuideCompleted", {
+    episode_id: episodeId,
+  });
+};
 
 /** Called when user reveals an answer (via spin or direct show) */
 export const trackAnswerOpened = (sectionId: string, episodeId: string, isSpin: boolean) =>
@@ -62,12 +86,20 @@ export const trackAnswerOpened = (sectionId: string, episodeId: string, isSpin: 
   });
 
 /** Called when user clicks a platform link (Apple, Spotify, YouTube, KKBOX, Facebook) */
-export const trackOutboundClick = (platform: string, source: string) =>
+export const trackOutboundClick = (platform: string, source: string) => {
   trackEvent("outbound_click", {
     outbound_platform: platform,
     click_platform: platform, // Backup parameter name
     outbound_source: source, // e.g. "player_launch" | "home" | "footer"
   });
+  if (/^(apple_podcasts|spotify|kkbox|youtube|firstory)$/.test(platform) && source !== "home_latest" && source !== "home_search") {
+    trackMeta("trackCustom", "ListenPlay", {
+      source_event: "outbound_click",
+      platform,
+      placement: source,
+    });
+  }
+};
 
 /**
  * Called when user clicks a listen link of a specific episode on the home page.
@@ -78,13 +110,27 @@ export const trackPodcastEpisodeClick = (params: {
   episodeTitle: string;
   platform: string;
   source: string; // "home_latest" | "home_search"
-}) =>
+}) => {
   trackEvent("podcast_episode_click", {
     podcast_episode_id: params.episodeId,
     podcast_episode_title: params.episodeTitle,
     podcast_platform: params.platform,
     click_source: params.source,
   });
+  if (/^(apple_podcasts|spotify|firstory)$/.test(params.platform)) {
+    trackMeta("trackCustom", "ListenPlay", {
+      source_event: "podcast_episode_click",
+      platform: params.platform,
+      episode_id: params.episodeId,
+      placement: params.source,
+    });
+  } else if (params.platform === "lab") {
+    trackMeta("trackCustom", "LabOpen", {
+      episode_id: params.episodeId,
+      placement: params.source,
+    });
+  }
+};
 
 /** Called when user clicks a show-level follow link (Apple Podcasts, Spotify, YouTube, KKBOX) */
 export const trackPodcastPlatformClick = (platform: string, source: string) =>
@@ -101,12 +147,17 @@ export const trackHeroCardClick = (cardId: string, position: number) =>
   });
 
 /** Called when user opens an interactive lab from the home page */
-export const trackInteractiveLabClick = (labId: string, labTitle: string, position: number) =>
+export const trackInteractiveLabClick = (labId: string, labTitle: string, position: number) => {
   trackEvent("interactive_lab_click", {
     lab_id: labId,
     lab_title: labTitle,
     lab_position: position,
   });
+  trackMeta("trackCustom", "LabOpen", {
+    lab_slug: labId,
+    placement: "home_explore_section",
+  });
+};
 
 /**
  * Called when a Solar Star video starts: by a click (the YouTube player loads only after it),
