@@ -5,7 +5,7 @@ import SiteFooter from "@/components/home/SiteFooter";
 import { getAllPublishedEpisodes } from "@/lib/episodes";
 import { getGuides } from "@/lib/guides";
 import { getSiteLinks } from "@/lib/home-content";
-import { jsonLd, ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "@/lib/site";
+import { buildOpenGraph, jsonLd, ORGANIZATION_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "@/lib/site";
 
 const TITLE = `科普伴讀：每一集的重點、名詞解釋與親子討論｜${SITE_NAME}`;
 const DESCRIPTION =
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   alternates: { canonical: "/guide" },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: "/guide" },
+  openGraph: buildOpenGraph({ title: TITLE, description: DESCRIPTION, url: "/guide" }),
 };
 
 const navItems: HeaderNavItem[] = [
@@ -88,7 +88,7 @@ export default async function GuideIndexPage() {
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={guide.cover}
-                    alt=""
+                    alt={`${guide.displayTitle} 科普伴讀封面`}
                     loading="lazy"
                     width={80}
                     height={80}

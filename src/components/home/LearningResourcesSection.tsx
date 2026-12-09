@@ -98,7 +98,7 @@ export default function LearningResourcesSection({ guides, gameGroups }: Props) 
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={guide.cover}
-                          alt=""
+                          alt={`${getPodcastDisplayTitle(guide.title)} 科普伴讀封面`}
                           loading="lazy"
                           decoding="async"
                           className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"

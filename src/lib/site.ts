@@ -9,6 +9,27 @@ export const DEFAULT_SHARE_IMAGE = {
   alt: "科學好好聽：永遠對這個世界抱持好奇心，親子科學 Podcast",
 };
 
+/** 組合頁面 Open Graph 中繼資料（Next.js App Router 不會深層合併 openGraph，避免覆蓋預設圖片與站名） */
+export function buildOpenGraph(fields: {
+  title: string;
+  description: string;
+  url: string;
+  type?: "website" | "article";
+  images?: Array<string | typeof DEFAULT_SHARE_IMAGE>;
+  tags?: string[];
+}) {
+  return {
+    type: fields.type ?? ("website" as const),
+    siteName: SITE_NAME,
+    locale: "zh_TW",
+    title: fields.title,
+    description: fields.description,
+    url: fields.url,
+    images: fields.images ?? [DEFAULT_SHARE_IMAGE],
+    ...(fields.tags ? { tags: fields.tags } : {}),
+  };
+}
+
 /** 網站名稱與一句話介紹（首頁 meta、llms.txt、結構化資料共用） */
 export const SITE_NAME = "科學好好聽";
 export const SITE_TAGLINE = "給 4 到 12 歲孩子的繁體中文兒童科普 Podcast";

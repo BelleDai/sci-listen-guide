@@ -67,7 +67,7 @@ export default function InteractiveLabsSection({ labs, moreLink }: Props) {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={lab.coverImage}
-                      alt=""
+                      alt={`${lab.title} 互動實驗封面`}
                       loading="lazy"
                       decoding="async"
                       className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"

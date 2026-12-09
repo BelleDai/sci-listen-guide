@@ -84,7 +84,7 @@ export default function PodcastEpisodeCard({ episode, guideId, links, source, va
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={episode.imageUrl}
-          alt=""
+          alt={`${displayTitle} 單集封面`}
           loading="lazy"
           decoding="async"
           className="h-full w-full object-cover"

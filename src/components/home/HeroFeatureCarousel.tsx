@@ -133,7 +133,7 @@ export default function HeroFeatureCarousel({ cards, autoplaySeconds, onSelected
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={card.image}
-                      alt={card.imageAlt ?? ""}
+                      alt={card.imageAlt || card.title}
                       className="h-full w-full object-cover"
                       loading={index === 0 ? "eager" : "lazy"}
                       decoding="async"
