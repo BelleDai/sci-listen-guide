@@ -1,6 +1,6 @@
 # 📊 科學好好聽 — Google Analytics 4 追蹤說明文件
 
-> **GA4 評估 ID**：`G-JCSL79SFSD`  
+> **GA4 評估 ID**：`G-CHY03T07V7`（帳戶 `listensci` / 資源 `webpage` `p510049727`）  
 > **GA4 後台入口**：https://analytics.google.com/
 
 ---
