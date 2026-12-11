@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-10T15:03:32.078Z",
-  "count": 242,
+  "updatedAt": "2026-12-11T16:04:31.079Z",
+  "count": 243,
   "episodes": [
+    {
+      "id": "cmxba4r3w00n20103bt3p14ej",
+      "title": "黑暗深海裡提著燈籠的釣魚高手：關於鮟鱇魚你不知道的驚奇大冒險！｜SP.66",
+      "firstoryLink": "https://open.firstory.fm/story/cmxba4r3w00n20103bt3p14ej",
+      "pubDate": "Wed, 09 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/n-B5B60CQ5wA5790NhcZ3.jpg",
+      "duration": 1049,
+      "spotifyLink": "https://open.spotify.com/episode/0iO9rIa4DYmR7KEkr3zO1z",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000805948653"
+    },
     {
       "id": "cmxba10u601dx01zu4u835mok",
       "title": "地球板塊系列(上)｜地球大拼圖：板塊的三種碰撞遊戲｜EP.128",
