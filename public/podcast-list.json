@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-13T14:06:22.487Z",
-  "count": 244,
+  "updatedAt": "2026-12-14T08:11:56.372Z",
+  "count": 245,
   "episodes": [
+    {
+      "id": "cmxkfrz86000k01yn2w9s32k2",
+      "title": "超級建築師：蜘蛛結網的秘密工程與科學奇蹟｜EP.261",
+      "firstoryLink": "https://open.firstory.fm/story/cmxkfrz86000k01yn2w9s32k2",
+      "pubDate": "Sat, 12 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/DGAszbr7gtv4x61_xUfLE.jpg",
+      "duration": 1432,
+      "spotifyLink": "https://open.spotify.com/episode/55CLazj7TJ6mLoxpzGiSVZ",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000807137663"
+    },
     {
       "id": "cmxba9uxc07x701z39hhd7ono",
       "title": "地球板塊(下)｜地底的律動：地震怎麼來？海嘯有多可怕？｜EP.128",
