@@ -8,7 +8,7 @@ import { withUtm } from "@/lib/site";
  * 伴讀頁最下面的「本集重點整理」：伺服器端產生的靜態 HTML。
  * 伴讀內容平常要一步一步點開（Stepper），搜尋引擎和 AI 爬蟲拿到的原始 HTML 幾乎沒有字；
  * 這裡把重點、名詞解釋、親子討論題和收聽連結寫成一般網頁文字，並連到其他伴讀，讓每一篇都被找得到。
- * 詳細內容收在 <details> 裡，不打斷孩子的闖關流程。
+ * 預設展開 <details open> 讓搜尋引擎、AI 爬蟲與家長無需點擊就能直接閱讀完整摘要（孩子可自行收合）。
  */
 export default function GuideDetails({
   episode,
@@ -71,7 +71,7 @@ export default function GuideDetails({
         </nav>
       )}
 
-      <details className="glass-card rounded-2xl p-5 sm:p-6">
+      <details open className="glass-card rounded-2xl p-5 sm:p-6">
         <summary className="cursor-pointer select-none font-bold text-foreground">
           <h2 id="guide-details-title" className="inline text-base sm:text-lg">
             給大人：本集重點整理

@@ -37,6 +37,7 @@ import LearningResourcesSection, {
   type ResourceGuide,
 } from "@/components/home/LearningResourcesSection";
 import BrandSection from "@/components/home/BrandSection";
+import FaqSection, { getHomeFaqItems } from "@/components/home/FaqSection";
 import SiteFooter from "@/components/home/SiteFooter";
 import podcastList from "../../public/podcast-list.json";
 import stageCategories from "../../public/stage_1_categories.json";
@@ -57,7 +58,7 @@ export const metadata: Metadata = {
  * 首頁結構化資料：品牌（Organization）、網站（WebSite）、節目（PodcastSeries）與首頁（WebPage）。
  * Organization 的 @id 也被宇宙群島、實驗遊戲當成出版者引用，三個網站會被認成同一個品牌。
  */
-function buildStructuredData(sameAs: string[], episodeCount: number) {
+function buildStructuredData(sameAs: string[], episodeCount: number, faqItems: ReturnType<typeof getHomeFaqItems>) {
   const image = new URL(DEFAULT_SHARE_IMAGE.url, SITE_URL).toString();
   const podcastLinks = sameAs.filter((href) => /podcasts\.apple|spotify|kkbox|youtube\.com\/playlist/.test(href));
   return {
@@ -110,6 +111,21 @@ function buildStructuredData(sameAs: string[], episodeCount: number) {
           width: DEFAULT_SHARE_IMAGE.width,
           height: DEFAULT_SHARE_IMAGE.height,
         },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE_URL}/#faq`,
+        url: `${SITE_URL}/#faq`,
+        inLanguage: "zh-TW",
+        isPartOf: { "@id": WEBSITE_ID },
+        mainEntity: faqItems.map((item) => ({
+          "@type": "Question",
+          name: item.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: item.answer,
+          },
+        })),
       },
     ],
   };
@@ -171,10 +187,11 @@ export default async function Home() {
   const featuredLabs = getFeaturedLabs();
   const solarStar = getSolarStarContent();
   const siteLinks = getSiteLinks();
+  const faqItems = getHomeFaqItems(podcastList.count);
   const structuredData = buildStructuredData([
     ...siteLinks.podcastPlatforms.map((platform) => platform.href),
     ...siteLinks.social.filter((item) => item.href.startsWith("https://")).map((item) => item.href),
-  ], podcastList.count);
+  ], podcastList.count, faqItems);
   const universeGroups = await getUniverseGroups();
   const universeLinks = {
     home: universeLink(),
@@ -214,6 +231,9 @@ export default async function Home() {
 
         {/* 07｜品牌形象 */}
         <BrandSection content={getBrandContent()} />
+
+        {/* 08｜家長常見問題 */}
+        <FaqSection items={faqItems} />
       </main>
       <SiteFooter links={siteLinks} />
     </>

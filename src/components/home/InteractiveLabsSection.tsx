@@ -3,6 +3,18 @@
 import { ArrowUpRight, FlaskConical } from "lucide-react";
 import type { ExternalLink, LabItem } from "@/lib/home-content";
 import { trackInteractiveLabClick, trackOutboundClick } from "@/lib/analytics";
+import { LAB_SITE, withUtm } from "@/lib/site";
+
+const POPULAR_LABS = [
+  { id: "gasrise", emoji: "🌋", title: "火山為什麼會爆炸？", slug: "gasrise" },
+  { id: "plates", emoji: "🏔️", title: "推一推板塊，山就長出來", slug: "plates" },
+  { id: "dinotrack", emoji: "🦖", title: "恐龍腳印偵探", slug: "dinotrack" },
+  { id: "coinhunt", emoji: "⚖️", title: "牛頓抓偽幣", slug: "coinhunt" },
+  { id: "apollo", emoji: "🚀", title: "登月大冒險：阿波羅 11 號", slug: "apollo" },
+  { id: "lightday", emoji: "🛰️", title: "一光日外的修理工", slug: "lightday" },
+  { id: "chopsticks", emoji: "🥢", title: "用筷子夾火箭", slug: "chopsticks" },
+  { id: "blackhole", emoji: "🕳️", title: "黑洞大逃脫", slug: "blackhole" },
+] as const;
 
 const gridColumns: Record<number, string> = {
   1: "sm:grid-cols-1",
@@ -95,6 +107,39 @@ export default function InteractiveLabsSection({ labs, moreLink }: Props) {
             </li>
           ))}
         </ul>
+
+        <div className="mt-6 rounded-2xl border border-white/10 bg-[#1e1c2a]/55 p-4 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-bold text-white/90 sm:text-base">熱門實驗遊戲直達</h3>
+            <a
+              href={withUtm(`${LAB_SITE}catalog/`, "home_explore_section")}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackOutboundClick("kidsci_lab_catalog", "home_explore_section")}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-white sm:text-sm"
+            >
+              瀏覽完整 200+ 實驗目錄
+              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="sr-only">（另開新視窗）</span>
+            </a>
+          </div>
+          <ul className="flex flex-wrap gap-2">
+            {POPULAR_LABS.map((item, idx) => (
+              <li key={item.id}>
+                <a
+                  href={withUtm(`${LAB_SITE}${item.slug}/`, "home_explore_section")}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackInteractiveLabClick(item.id, item.title, labs.length + idx + 1)}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3.5 py-1.5 text-sm font-medium text-white/85 transition hover:border-accent/50 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                >
+                  <span aria-hidden="true">{item.emoji}</span>
+                  {item.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );
