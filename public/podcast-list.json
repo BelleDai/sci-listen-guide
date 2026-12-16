@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-15T20:02:14.094Z",
-  "count": 245,
+  "updatedAt": "2026-12-16T12:05:33.047Z",
+  "count": 246,
   "episodes": [
+    {
+      "id": "cmxkg3mp9057x01w1evcf85s3",
+      "title": "地底偵探隊：P波與S波的悄悄話｜EP.129",
+      "firstoryLink": "https://open.firstory.fm/story/cmxkg3mp9057x01w1evcf85s3",
+      "pubDate": "Mon, 14 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/EiY5ruDp7338vk6r3Ct8D.jpg",
+      "duration": 1387,
+      "spotifyLink": "https://open.spotify.com/episode/2KyNUvXgvEB2kbFdaz5wee",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000807724029"
+    },
     {
       "id": "cmxkfrz86000k01yn2w9s32k2",
       "title": "超級建築師：蜘蛛結網的秘密工程與科學奇蹟｜EP.261",
