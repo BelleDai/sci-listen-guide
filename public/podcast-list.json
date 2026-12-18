@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-17T06:54:07.555Z",
-  "count": 246,
+  "updatedAt": "2026-12-18T06:11:04.891Z",
+  "count": 247,
   "episodes": [
+    {
+      "id": "cmxkg64ov04mh01zg3mo7aoi4",
+      "title": "跳進南極冰海！現場直擊流著透明血液的冰魚｜SP.67",
+      "firstoryLink": "https://open.firstory.fm/story/cmxkg64ov04mh01zg3mo7aoi4",
+      "pubDate": "Wed, 16 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/2VTg-8TG-aEk_OwbU6O14.jpg",
+      "duration": 1001,
+      "spotifyLink": "https://open.spotify.com/episode/6zNaffXKEPxsrGk2yBfWyl",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000807138152"
+    },
     {
       "id": "cmxkg3mp9057x01w1evcf85s3",
       "title": "地底偵探隊：P波與S波的悄悄話｜EP.129",
