@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-22T07:19:07.935Z",
-  "count": 248,
+  "updatedAt": "2026-12-23T06:53:56.338Z",
+  "count": 249,
   "episodes": [
+    {
+      "id": "cmxvosaz809rt01rj2so9dnsw",
+      "title": "消失的海洋公車：斯特拉海牛的悲歌與啟示｜EP.266",
+      "firstoryLink": "https://open.firstory.fm/story/cmxvosaz809rt01rj2so9dnsw",
+      "pubDate": "Mon, 21 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/RGpMp_XPFWVQtmqgY4vWX.jpg",
+      "duration": 889,
+      "spotifyLink": "https://open.spotify.com/episode/5kKCf43lXJCxSlhnA7K9Cb",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000808503354"
+    },
     {
       "id": "cmxvomq5g06e401rwesq1dplq",
       "title": "直擊廟會鯊魚劍的真面目！小可小博追蹤拿著電鋸的魟魚：鋸鰩｜VIP.38",
