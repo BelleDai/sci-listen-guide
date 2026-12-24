@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-23T06:53:56.338Z",
-  "count": 249,
+  "updatedAt": "2026-12-24T07:01:50.358Z",
+  "count": 250,
   "episodes": [
+    {
+      "id": "cmy0xuv21059g01yeabdq4yp9",
+      "title": "消失的Apple年訂閱：退費與繼續收聽的方法｜重要說明",
+      "firstoryLink": "https://open.firstory.fm/story/cmy0xuv21059g01yeabdq4yp9",
+      "pubDate": "Wed, 23 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/CRZZx7C84bE1goaZVlhPd.jpg",
+      "duration": 149,
+      "spotifyLink": "https://open.spotify.com/episode/2BdqUGHirMlQCkKHBPdVNE",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000809180470"
+    },
     {
       "id": "cmxvosaz809rt01rj2so9dnsw",
       "title": "消失的海洋公車：斯特拉海牛的悲歌與啟示｜EP.266",
