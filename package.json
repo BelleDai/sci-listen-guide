@@ -13,6 +13,7 @@
     "link-existing": "tsx scripts/link-existing-episodes.ts",
     "update-links": "tsx scripts/update-podcast-links.ts",
     "sync-home": "tsx scripts/sync-home-content.ts",
+    "sync-youtube": "tsx scripts/sync-youtube.ts",
     "home-font": "node scripts/build-home-font.mjs",
     "export-home-csv": "tsx scripts/sync-home-content.ts --export-csv=docs/home-redesign/sheets",
     "deploy:staging": "npm run build && npx firebase-tools hosting:channel:deploy staging",

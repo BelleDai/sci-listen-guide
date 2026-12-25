@@ -1,13 +1,14 @@
 /**
  * 讀取首頁可編輯內容（src/content/**.json）。
  * 在 build 時以 home-content-schema 驗證：JSON 格式錯誤會讓 build 失敗，而不是讓錯誤內容上線。
- * Hero 卡片、互動作品、Solar Star 影片可由 Google Sheets 同步（scripts/sync-home-content.ts）。
+ * Hero 卡片、互動作品可由 Google Sheets 同步（scripts/sync-home-content.ts），
+ * YouTube 影片由播放清單同步（scripts/sync-youtube.ts）。
  */
 import { z } from "zod";
 import heroJson from "@/content/home/hero.json";
 import brandJson from "@/content/home/brand.json";
 import labsJson from "@/content/home/labs.json";
-import solarStarJson from "@/content/home/solar-star.json";
+import youtubeJson from "@/content/home/youtube.json";
 import siteLinksJson from "@/content/site-links.json";
 import type { PodcastListItem } from "@/types/podcast-list";
 import { formatPodcastDate, getPodcastDisplayTitle, getPodcastEpisodeLabel } from "@/lib/podcast";
@@ -16,12 +17,13 @@ import {
   heroContentSchema,
   labsContentSchema,
   siteLinksSchema,
-  solarStarContentSchema,
+  youtubeContentSchema,
   type BrandContent,
   type ExternalLink,
   type HeroContent,
   type LabItem,
   type SiteLinks,
+  type YouTubeContent,
 } from "@/lib/home-content-schema";
 
 export type {
@@ -31,7 +33,9 @@ export type {
   LabItem,
   PodcastPlatform,
   SiteLinks,
-  SolarVideo,
+  YouTubeContent,
+  YouTubeShelf,
+  YouTubeVideo,
 } from "@/lib/home-content-schema";
 
 export type HeroCard = {
@@ -80,14 +84,8 @@ export function getFeaturedLabs(): { items: LabItem[]; moreLink?: ExternalLink }
   };
 }
 
-/** Solar Star 已上架影片，依 sortOrder 取前 maxVideos 支 */
-export function getSolarStarContent() {
-  const { maxVideos, videos, ...content } = parseContent(
-    solarStarContentSchema,
-    solarStarJson,
-    "src/content/home/solar-star.json"
-  );
-  return { ...content, videos: byPublishedAndOrder(videos).slice(0, maxVideos) };
+export function getYouTubeContent(): YouTubeContent {
+  return parseContent(youtubeContentSchema, youtubeJson, "src/content/home/youtube.json");
 }
 
 /**

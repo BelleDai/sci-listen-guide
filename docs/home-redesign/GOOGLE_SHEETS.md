@@ -1,6 +1,6 @@
 # 首頁內容 × Google Sheets 使用說明
 
-用一份 Google 試算表管理首頁的 **Hero 精選卡片**、**互動實驗室作品**、**Solar Star 影片**，不需要改程式碼。
+用一份 Google 試算表管理首頁的 **Hero 精選卡片**、**互動實驗室作品**，不需要改程式碼。
 
 ```
 Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Actions 驗證 ──▶ src/content/home/*.json ──▶ 重新部署網站
@@ -14,11 +14,10 @@ Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Acti
 ## 一、第一次設定（約 10 分鐘）
 
 1. **建立試算表**：到 Google 雲端硬碟新增一份試算表（名稱自訂，例如「科學好好聽 首頁內容」）。
-2. **建立三個分頁**，名稱必須完全相同（全小寫、底線）：
+2. **建立兩個分頁**，名稱必須完全相同（全小寫、底線）：
    - `hero_cards`
    - `labs`
-   - `solar_videos`
-3. **匯入範本**：repo 的 `docs/home-redesign/sheets/` 有三個 CSV（內容就是目前網站上的資料）。
+3. **匯入範本**：repo 的 `docs/home-redesign/sheets/` 有兩個 CSV（內容就是目前網站上的資料）。
    在每個分頁選「檔案 → 匯入 → 上傳」，選對應的 CSV，匯入位置選「**取代目前的工作表**」。
 4. **分享設定**：右上「共用」→「一般存取權」改成「**知道連結的任何人**」＋「**檢視者**」。
    （要編輯的人另外用 Email 加為「編輯者」即可。）
@@ -81,16 +80,12 @@ Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Acti
 
 首頁最多顯示幾個精選作品，由 `src/content/home/labs.json` 的 `maxFeatured`（2–4）決定。
 
-### `solar_videos`（Solar Star 影片；sortOrder 最小的為主影片，其餘列在旁邊切換）
+### YouTube 影片（不在試算表裡）
 
-| 欄位 | 必填 | 說明 |
-|---|---|---|
-| id | ✔ | 唯一代號，例如 `mercury` |
-| youtubeId | ✔ | 可直接貼 YouTube 網址（Shorts / 一般影片 / youtu.be 都可以），會自動轉成影片 ID |
-| title | ✔ | 影片標題 |
-| description | | 影片說明（可留空） |
-| status | ✔ | `published` / `draft` |
-| sortOrder | ✔ | 數字 |
+首頁的 YouTube 影片會自動更新：把新影片加進「好奇號・宇宙大冒險」或「太陽系小劇場」播放清單，
+每天 09:00 的自動流程就會把每排換成**最新上架的 8 部**（與清單內的排列順序無關）。
+
+想馬上更新：GitHub → Actions → **Sync Home Content** → Run workflow。
 
 ---
 
@@ -100,11 +95,11 @@ Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Acti
 
 - Hero 標語、介紹文字、按鈕、自動輪播秒數：`src/content/home/hero.json`
 - 互動實驗室「看全部互動作品」連結、精選上限：`src/content/home/labs.json`
-- Solar Star 區塊標題、說明、YouTube 連結、首頁最多顯示幾支（`maxVideos`，目前 5）：`src/content/home/solar-star.json`
+- YouTube 區塊標題、說明、頻道連結、每排最多顯示幾支（`maxVideos`）：`src/content/home/youtube.json`
 - 品牌故事、背書、角色圖：`src/content/home/brand.json`
 - Podcast 平台、Footer、社群連結：`src/content/site-links.json`
 
-注意：同步只會覆寫上面三個分頁對應的「清單」，JSON 裡其他欄位不會被動到。
+注意：同步只會覆寫上面兩個分頁對應的「清單」，JSON 裡其他欄位不會被動到。
 
 ---
 

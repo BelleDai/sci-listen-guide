@@ -68,7 +68,7 @@ jobs:
           GENERATE_JSON_ONLY: "true"
         run: npx tsx scripts/sync-podcast-rss.ts
 
-      # Step 3.5: 從 Google Sheets 同步首頁內容（Hero 卡片、互動作品、Solar Star 影片）
+      # Step 3.5: 從 Google Sheets 同步首頁內容（Hero 卡片、互動作品）
       #           未設定 repo 變數 HOME_CONTENT_SHEET_ID 時略過；
       #           同步失敗不影響 Podcast 更新與部署，網站沿用上一次的正確內容
       - name: Sync home content from Google Sheets
@@ -77,6 +77,11 @@ jobs:
         env:
           HOME_CONTENT_SHEET_ID: ${{ vars.HOME_CONTENT_SHEET_ID }}
         run: npm run sync-home
+
+      # Step 3.6: 首頁 YouTube 影片：讀播放清單，換成最新上架的 8 部；失敗不影響其他更新，網站沿用上一次的影片
+      - name: Sync latest YouTube videos
+        continue-on-error: true
+        run: npm run sync-youtube
 
       # Step 4: Commit regenerated podcast-list.json (and synced home content) back to git
       - name: Commit podcast-list.json changes

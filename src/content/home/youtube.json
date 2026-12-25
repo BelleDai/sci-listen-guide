@@ -1,0 +1,129 @@
+{
+  "eyebrow": "YOUTUBE 頻道",
+  "title": "科學好好聽，現在也好好看！",
+  "description": "跟著好奇號出發冒險，再用一分鐘解開太陽系的小問題。",
+  "channel": {
+    "name": "科學好好聽",
+    "handle": "@kidscitw",
+    "href": "https://www.youtube.com/@kidscitw"
+  },
+  "shelves": [
+    {
+      "id": "curiosity",
+      "title": "好奇號・宇宙大冒險",
+      "badge": "每集約 13 分鐘",
+      "format": "wide",
+      "playlistId": "PLPnoGU81Wg80",
+      "minSeconds": 300,
+      "maxVideos": 8,
+      "videos": [
+        {
+          "youtubeId": "brhqKDC3yTY",
+          "label": "恐龍時光大冒險 D15",
+          "title": "恐龍還在我們身邊",
+          "duration": "16:13",
+          "publishedAt": "2026-12-25T05:29:36+00:00"
+        },
+        {
+          "youtubeId": "32fHp3OCrUA",
+          "label": "恐龍時光大冒險 D14",
+          "title": "黑暗之後：誰活下來了？",
+          "duration": "13:22",
+          "publishedAt": "2026-12-25T05:25:37+00:00"
+        },
+        {
+          "youtubeId": "a9GmBgdbRXY",
+          "label": "恐龍時光大冒險 D13",
+          "title": "六千六百萬年前的春天",
+          "duration": "13:55",
+          "publishedAt": "2026-12-25T03:49:19+00:00"
+        },
+        {
+          "youtubeId": "5GhYC1HwNAE",
+          "label": "恐龍時光大冒險 D12",
+          "title": "暴龍一家子",
+          "duration": "13:57",
+          "publishedAt": "2026-12-25T03:44:42+00:00"
+        },
+        {
+          "youtubeId": "1tPOze70rtw",
+          "label": "恐龍時光大冒險 D11",
+          "title": "暴龍：超級獵人",
+          "duration": "13:21",
+          "publishedAt": "2026-12-25T03:40:11+00:00"
+        },
+        {
+          "youtubeId": "O8XlgohmQ1w",
+          "label": "恐龍時光大冒險 D10",
+          "title": "恐龍育嬰中心",
+          "duration": "13:33",
+          "publishedAt": "2026-12-20T17:22:54+00:00"
+        },
+        {
+          "youtubeId": "D9x0569SjCE",
+          "label": "恐龍時光大冒險 D9",
+          "title": "盔甲恐龍大遊行",
+          "duration": "13:36",
+          "publishedAt": "2026-12-20T16:17:31+00:00"
+        },
+        {
+          "youtubeId": "Osm6hysLQiU",
+          "label": "恐龍時光大冒險 D8",
+          "title": "跟風神翼龍一起飛",
+          "duration": "12:06",
+          "publishedAt": "2026-12-20T16:10:37+00:00"
+        }
+      ]
+    },
+    {
+      "id": "solar-theater",
+      "title": "太陽系小劇場",
+      "badge": "1 分鐘短片",
+      "format": "tall",
+      "playlistId": "PLSYl_hUWrfeY",
+      "maxVideos": 8,
+      "videos": [
+        {
+          "youtubeId": "cQDUwek_Z20",
+          "title": "巨狼吞太陽！？太陽王用重力大逆轉",
+          "publishedAt": "2026-12-22T00:56:06+00:00"
+        },
+        {
+          "youtubeId": "7GeRCLYraVY",
+          "title": "水星為什麼日夜溫差這麼大？揭開冰火雙刃的祕密",
+          "publishedAt": "2026-12-20T13:40:30+00:00"
+        },
+        {
+          "youtubeId": "VqQnMredHCY",
+          "title": "太陽系八大行星順序怎麼記？從水星一路排到海王星",
+          "publishedAt": "2026-12-16T12:52:35+00:00"
+        },
+        {
+          "youtubeId": "t-wGCfc_EMQ",
+          "title": "金星和地球的自轉方向一樣嗎？金星女王的逆向挑戰",
+          "publishedAt": "2026-12-15T09:41:49+00:00"
+        },
+        {
+          "youtubeId": "AXLrVCwOkjc",
+          "title": "小行星帶在哪裡？太空船穿過去會撞上小行星嗎？",
+          "publishedAt": "2026-12-15T09:40:45+00:00"
+        },
+        {
+          "youtubeId": "vhMzQqlK7Dw",
+          "title": "太陽系最大的火山在哪裡？火星奧林帕斯山有多高？",
+          "publishedAt": "2026-12-15T09:39:32+00:00"
+        },
+        {
+          "youtubeId": "dzRmy9FLHsA",
+          "title": "太陽系誰最大？太陽、木星和地球比大小",
+          "publishedAt": "2026-12-15T09:39:24+00:00"
+        },
+        {
+          "youtubeId": "qslbf1jAyDc",
+          "title": "太陽系最熱的行星是哪一顆？金星為什麼比水星熱？",
+          "publishedAt": "2026-12-15T09:38:20+00:00"
+        }
+      ]
+    }
+  ]
+}

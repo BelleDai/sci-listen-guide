@@ -129,22 +129,40 @@ export const labsContentSchema = z.object({
   items: uniqueIds(labItemSchema),
 });
 
-export const solarVideoSchema = z.object({
-  id: z.string().min(1),
+export const youtubeVideoSchema = z.object({
   youtubeId: z.string().regex(/^[\w-]{11}$/, "youtubeId 需為 11 碼 YouTube 影片 ID"),
   title: z.string().min(1),
-  description: z.string().min(1).optional(),
-  status: contentStatusSchema,
-  sortOrder: z.number(),
+  /** 系列與集數，例如「恐龍時光大冒險 D1」 */
+  label: z.string().min(1).optional(),
+  duration: z.string().optional(),
+  /** 上架時間（ISO 8601），用來找出最新的影片 */
+  publishedAt: z.string().optional(),
 });
 
-export const solarStarContentSchema = z.object({
+export const youtubeShelfSchema = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  badge: z.string().min(1).optional(),
+  /** wide：橫式影片；tall：直式短片 */
+  format: z.enum(["wide", "tall"]),
+  playlistId: z.string().min(1),
+  /** 同步時略過比這短的影片（預告、介紹） */
+  minSeconds: z.number().int().min(0).optional(),
+  maxVideos: z.number().int().min(1),
+  /** 由 scripts/sync-youtube.ts 產生，最新的在前 */
+  videos: z.array(youtubeVideoSchema).min(1),
+});
+
+export const youtubeContentSchema = z.object({
+  eyebrow: z.string().min(1),
   title: z.string().min(1),
   description: z.string().min(1),
-  moreLink: externalLinkSchema.optional(),
-  /** 首頁最多顯示幾支（第 1 支為主影片，其餘列在旁邊切換） */
-  maxVideos: z.number().int().min(1).max(8).default(4),
-  videos: uniqueIds(solarVideoSchema),
+  channel: z.object({
+    name: z.string().min(1),
+    handle: z.string().startsWith("@"),
+    href: z.string().startsWith("https://www.youtube.com/"),
+  }),
+  shelves: uniqueIds(youtubeShelfSchema),
 });
 
 export type HeroContent = z.infer<typeof heroContentSchema>;
@@ -153,4 +171,6 @@ export type ExternalLink = z.infer<typeof externalLinkSchema>;
 export type BrandContent = z.infer<typeof brandContentSchema>;
 export type SiteLinks = z.infer<typeof siteLinksSchema>;
 export type LabItem = z.infer<typeof labItemSchema>;
-export type SolarVideo = z.infer<typeof solarVideoSchema>;
+export type YouTubeVideo = z.infer<typeof youtubeVideoSchema>;
+export type YouTubeShelf = z.infer<typeof youtubeShelfSchema>;
+export type YouTubeContent = z.infer<typeof youtubeContentSchema>;

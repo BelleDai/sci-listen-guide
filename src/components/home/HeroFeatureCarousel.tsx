@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import HeroWheel from "@/components/home/HeroWheel";
+import { usePageHidden, usePrefersReducedMotion } from "@/components/home/autoplay-hooks";
 import type { HeroCard } from "@/lib/home-content";
 import { trackHeroCardClick } from "@/lib/analytics";
 
@@ -42,33 +43,6 @@ const sideArrowClass = `absolute top-1/2 hidden h-14 w-14 -translate-y-1/2 shado
 
 /** 手指水平滑動超過這個距離（px）才換頁 */
 const SWIPE_DISTANCE = 40;
-
-const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-
-function subscribeReducedMotion(onChange: () => void) {
-  const mql = window.matchMedia(reducedMotionQuery);
-  mql.addEventListener("change", onChange);
-  return () => mql.removeEventListener("change", onChange);
-}
-
-/** 使用者系統設定「減少動態效果」時，不自動輪播 */
-function usePrefersReducedMotion() {
-  return useSyncExternalStore(
-    subscribeReducedMotion,
-    () => window.matchMedia(reducedMotionQuery).matches,
-    () => false
-  );
-}
-
-function subscribeVisibility(onChange: () => void) {
-  document.addEventListener("visibilitychange", onChange);
-  return () => document.removeEventListener("visibilitychange", onChange);
-}
-
-/** 分頁在背景時瀏覽器會停掉動畫，這時也要停止換頁，避免回來時一次補轉好幾圈 */
-function usePageHidden() {
-  return useSyncExternalStore(subscribeVisibility, () => document.hidden, () => false);
-}
 
 interface Props {
   cards: HeroCard[];

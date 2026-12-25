@@ -21,7 +21,7 @@ import {
   getFeaturedLabs,
   getHeroContent,
   getSiteLinks,
-  getSolarStarContent,
+  getYouTubeContent,
   resolveHeroCards,
 } from "@/lib/home-content";
 import { sortPodcastEpisodesByDate } from "@/lib/podcast";
@@ -32,7 +32,7 @@ import UniverseSection from "@/components/home/UniverseSection";
 import { getUniverseGroups, universeLink } from "@/lib/universe";
 import { getEpisodeLinksByGuid } from "@/lib/episode-links";
 import InteractiveLabsSection from "@/components/home/InteractiveLabsSection";
-import SolarStarSection from "@/components/home/SolarStarSection";
+import YouTubeSection from "@/components/home/YouTubeSection";
 import LearningResourcesSection, {
   type ResourceGameGroup,
   type ResourceGuide,
@@ -137,8 +137,8 @@ const GAME_ORDER: EpisodeQuizGameId[] = ["colorful-balloons", "golden-coins", "t
 const homeNavItems: HeaderNavItem[] = [
   { label: "Podcast", href: "#podcast" },
   { label: "宇宙群島", href: "#universe" },
+  { label: "YouTube", href: "#youtube" },
   { label: "實驗室", href: "#explore" },
-  { label: "Solar Star", href: "#solar" },
   { label: "學習資源", href: "#resources" },
   { label: "關於", href: "#about" },
 ];
@@ -186,7 +186,6 @@ export default async function Home() {
   const heroContent = getHeroContent();
   const heroCards = resolveHeroCards(heroContent, latestPodcastEpisodes);
   const featuredLabs = getFeaturedLabs();
-  const solarStar = getSolarStarContent();
   const siteLinks = getSiteLinks();
   const faqItems = getHomeFaqItems(podcastList.count);
   const structuredData = buildStructuredData([
@@ -221,11 +220,11 @@ export default async function Home() {
         {/* 03｜宇宙群島：用地圖看見所有主題 */}
         <UniverseSection groups={universeGroups} links={universeLinks} />
 
-        {/* 04｜互動實驗室 */}
-        <InteractiveLabsSection labs={featuredLabs.items} moreLink={featuredLabs.moreLink} />
+        {/* 04｜YouTube 放映室 */}
+        <YouTubeSection content={getYouTubeContent()} />
 
-        {/* 05｜Solar Star */}
-        <SolarStarSection {...solarStar} />
+        {/* 05｜互動實驗室 */}
+        <InteractiveLabsSection labs={featuredLabs.items} moreLink={featuredLabs.moreLink} />
 
         {/* 06｜更多親子學習資源 */}
         <LearningResourcesSection guides={resourceGuides} gameGroups={getGameGroups()} />

@@ -51,7 +51,7 @@ All colors MUST be HSL.
     --home-cream: 40 100% 96%;          /* #fff8ea 淺底 */
     --home-teal: 184 76% 23%;           /* #0e6268 主色：Hero、頁尾 */
     --home-navy: 217 60% 26%;           /* #1b3a6b 宇宙群島、最新一集 */
-    --home-night: 226 55% 12%;          /* 太陽系小劇場夜空 */
+    --home-night: 226 55% 12%;          /* 影片播放視窗的底色 */
     --home-peach: 21 100% 90%;          /* #ffddcb 實驗室、常見問題 */
     --home-mist: 168 38% 88%;           /* 淡湖水綠：學習資源 */
     --home-aqua: 172 40% 69%;           /* #8fcfc6 裝飾圓 */
@@ -70,7 +70,12 @@ All colors MUST be HSL.
     --ring: var(--home-teal);
     background-color: hsl(var(--home-cream));
     color: hsl(var(--home-ink));
-    /* 精簡字體由 npm run home-font 產生；沒收錄的字用系統字體 */
+  }
+
+  /* 精簡字體由 npm run home-font 產生；沒收錄的字用系統字體。
+     .home-font 給掛在 body 底下、不在 .home-theme 內的彈出視窗用 */
+  .home-theme,
+  .home-font {
     font-family: "Home GoRound", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   }
 }
@@ -120,16 +125,11 @@ All colors MUST be HSL.
   filter: drop-shadow(0 3px 2px hsl(var(--home-ink) / 0.28)) drop-shadow(0 14px 16px hsl(var(--home-ink) / 0.28));
 }
 
-/* 太陽系小劇場的星空底 */
-.home-stars {
-  background-image:
-    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
-    radial-gradient(2px 2px at 78% 12%, hsl(var(--home-sun)), transparent),
-    radial-gradient(1.5px 1.5px at 34% 62%, #fff, transparent),
-    radial-gradient(2.5px 2.5px at 61% 38%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 88% 74%, #fff, transparent),
-    radial-gradient(2px 2px at 22% 88%, hsl(var(--home-aqua)), transparent);
-  background-size: 420px 360px;
+/* 影片貨架：捲動範圍延伸到畫面邊緣，首張卡片對齊 max-w-5xl 內文 */
+.home-shelf {
+  --shelf-inset: max(1rem, calc((100% - 64rem) / 2));
+  padding-inline: var(--shelf-inset);
+  scroll-padding-inline: var(--shelf-inset);
 }
 
 /* 首頁主視覺：大圖轉盤的尺寸。桌機依視窗高度縮放，讓標題、大圖與輪播面板都在第一幕 */
