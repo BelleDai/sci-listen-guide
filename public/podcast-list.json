@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-24T07:01:50.358Z",
-  "count": 250,
+  "updatedAt": "2026-12-25T07:22:10.728Z",
+  "count": 251,
   "episodes": [
+    {
+      "id": "cmxvopxys09ba01v88osz6xmn",
+      "title": "地球大寶箱：閃亮寶石與用不完的能量｜EP.130",
+      "firstoryLink": "https://open.firstory.fm/story/cmxvopxys09ba01v88osz6xmn",
+      "pubDate": "Wed, 23 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/l89zvh5YFbwbUTPL-Mhux.jpg",
+      "duration": 1181,
+      "spotifyLink": "https://open.spotify.com/episode/2xECr95yCctbpR0XMT3huZ",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000809300391"
+    },
     {
       "id": "cmy0xuv21059g01yeabdq4yp9",
       "title": "消失的Apple年訂閱：退費與繼續收聽的方法｜重要說明",
