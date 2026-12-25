@@ -1,9 +1,12 @@
-name: Sync Home Content
+name: Sync YouTube & Home Content
 
-# 編輯完 Google Sheets 或在 YouTube 上架新影片後，到 GitHub → Actions → Sync Home Content → Run workflow 手動執行，
-# 不必等每天 09:00 的 Daily Podcast Sync。
-# 流程：讀取試算表與 YouTube 播放清單 → 驗證 → 有變更才 commit、build、部署。
+# 更新 YouTube 影片與首頁內容（Google Sheets）；Podcast 集數由 Daily Podcast Sync 負責。
+# 每天自動執行一次。想馬上更新：GitHub → Actions → Sync YouTube & Home Content → Run workflow。
+# 流程：讀取 YouTube 播放清單與試算表 → 驗證 → 有變更才 commit、build、部署。
 on:
+  schedule:
+    # 每天台灣時間 06:17 (UTC 22:17)；避開整點，GitHub 的排程在整點最容易延遲（實際仍可能晚數小時）
+    - cron: '17 22 * * *'
   workflow_dispatch:
     inputs:
       deploy:
@@ -25,7 +28,7 @@ concurrency:
 
 jobs:
   sync:
-    name: Google Sheets / YouTube → src/content → Build → Deploy
+    name: YouTube / Google Sheets → src/content → Build → Deploy
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -42,37 +45,41 @@ jobs:
       - name: Install dependencies
         run: npm ci --legacy-peer-deps
 
-      # 驗證失敗會在這一步停下並列出錯誤的分頁與列數，不會寫入或部署任何內容
+      # 兩個來源互不影響：其中一個失敗時沿用網站上一次的內容，另一個照常更新，最後一步再回報失敗
+
+      # 讀播放清單，同步全部影片；首頁每排顯示最新上架的 8 部
+      - name: Sync latest YouTube videos
+        id: youtube
+        continue-on-error: true
+        run: npm run sync-youtube
+
+      # 未設定 repo 變數 HOME_CONTENT_SHEET_ID 時略過；驗證失敗會列出錯誤的分頁與列數，不寫入任何內容
       - name: Sync home content from Google Sheets
+        id: sheets
         if: ${{ vars.HOME_CONTENT_SHEET_ID != '' }}
+        continue-on-error: true
         env:
           HOME_CONTENT_SHEET_ID: ${{ vars.HOME_CONTENT_SHEET_ID }}
         run: npm run sync-home
-
-      # 首頁 YouTube 影片：讀播放清單，換成最新上架的 8 部；失敗不影響其他更新，網站沿用上一次的影片
-      - name: Sync latest YouTube videos
-        continue-on-error: true
-        run: npm run sync-youtube
 
       - name: Commit home content changes
         id: commit
         run: |
           if git diff --quiet -- src/content; then
             echo "Home content is already up to date."
-            echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/content
-          git commit -m "chore: sync home content"
+          git commit -m "chore: sync YouTube videos and home content"
           git pull --rebase origin ${{ github.ref_name }}
           git push origin HEAD:${{ github.ref_name }}
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          echo "deploy=${{ github.event_name == 'schedule' || inputs.deploy }}" >> "$GITHUB_OUTPUT"
 
       - name: Build Next.js
-        if: ${{ steps.commit.outputs.changed == 'true' && inputs.deploy }}
+        if: ${{ steps.commit.outputs.deploy == 'true' }}
         env:
           NEXT_PUBLIC_FIREBASE_API_KEY: ${{ secrets.NEXT_PUBLIC_FIREBASE_API_KEY }}
           NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: sci-listen-guide.firebaseapp.com
@@ -84,18 +91,18 @@ jobs:
         run: npm run build
 
       - name: Set up Firebase credentials
-        if: ${{ steps.commit.outputs.changed == 'true' && inputs.deploy }}
+        if: ${{ steps.commit.outputs.deploy == 'true' }}
         env:
           FIREBASE_SERVICE_ACCOUNT_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_KEY }}
         run: echo "$FIREBASE_SERVICE_ACCOUNT_KEY" > /tmp/firebase-sa.json
 
       - name: Snapshot live sitemap for IndexNow
-        if: ${{ steps.commit.outputs.changed == 'true' && inputs.deploy }}
+        if: ${{ steps.commit.outputs.deploy == 'true' }}
         continue-on-error: true
         run: node scripts/indexnow.mjs snapshot
 
       - name: Deploy to Firebase Hosting
-        if: ${{ steps.commit.outputs.changed == 'true' && inputs.deploy }}
+        if: ${{ steps.commit.outputs.deploy == 'true' }}
         env:
           GOOGLE_APPLICATION_CREDENTIALS: /tmp/firebase-sa.json
         run: |
@@ -103,6 +110,13 @@ jobs:
 
       # 通知 Bing 有更新的頁面（IndexNow）；失敗不影響網站
       - name: Notify search engines (IndexNow)
-        if: ${{ steps.commit.outputs.changed == 'true' && inputs.deploy }}
+        if: ${{ steps.commit.outputs.deploy == 'true' }}
         continue-on-error: true
         run: node scripts/indexnow.mjs submit
+
+      # 讓這次執行顯示為失敗，GitHub 才會寄信通知
+      - name: Report sync failures
+        if: ${{ steps.youtube.outcome == 'failure' || steps.sheets.outcome == 'failure' }}
+        run: |
+          echo "YouTube：${{ steps.youtube.outcome }}；Google Sheets：${{ steps.sheets.outcome }}"
+          exit 1

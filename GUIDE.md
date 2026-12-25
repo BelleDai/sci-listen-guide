@@ -183,7 +183,8 @@ public/
 └── podcast-list.json        # 自動生成的集數清單（供前端搜尋列使用）
 
 .github/workflows/
-└── sync-podcast.yml         # GitHub Actions 定時自動同步（每日 09:00 台灣時間）
+├── sync-podcast.yml         # Podcast 集數與收聽連結：每日自動同步並部署
+└── sync-home-content.yml    # YouTube 影片與首頁內容：每日自動同步，有變更才部署
 ```
 
 ---
@@ -204,3 +205,4 @@ public/
 
 - **手動觸發自動同步？**
   前往 repo 的 `Actions` 頁籤 → 左側點選 `Daily Podcast Sync` → 右側點擊 `Run workflow`。
+  YouTube 影片與首頁內容則選 `Sync YouTube & Home Content`（約 2–3 分鐘，不必等 Podcast 流程）。
