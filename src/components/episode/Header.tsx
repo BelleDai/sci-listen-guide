@@ -52,9 +52,11 @@ interface Props {
   onJump?: (n: number) => void;
   /** 首頁區塊導覽；伴讀頁不傳，維持原本樣式 */
   navItems?: HeaderNavItem[];
+  /** "home"：首頁湖水綠配色（需放在 .home-theme 內）；預設為深色主題 */
+  variant?: "default" | "home";
 }
 
-const Header = ({ episodes = [], step, total, onJump, navItems }: Props) => {
+const Header = ({ episodes = [], step, total, onJump, navItems, variant = "default" }: Props) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [podcastList, setPodcastList] = useState<PodcastListItem[]>([]);
@@ -146,11 +148,12 @@ const Header = ({ episodes = [], step, total, onJump, navItems }: Props) => {
   };
 
   const hasStepper = step !== undefined && total !== undefined && onJump !== undefined;
+  const isHome = variant === "home";
   const hasNav = navItems !== undefined && navItems.length > 0;
 
   return (
-    <header className="sticky top-0 z-50 w-full backdrop-blur-md bg-card/70 border-b border-border/60">
-      <div className={`${hasNav ? "max-w-5xl" : "max-w-3xl"} mx-auto px-4 py-3 flex items-center justify-between gap-3 relative`}>
+    <header className={`sticky top-0 z-50 w-full ${isHome ? "bg-home-teal shadow-[0_1px_0_hsl(var(--home-teal))]" : "backdrop-blur-md bg-card/70 border-b border-border/60"}`}>
+      <div className={`${isHome ? "max-w-6xl" : hasNav ? "max-w-5xl" : "max-w-3xl"} mx-auto px-4 py-3 flex items-center justify-between gap-3 relative`}>
         {/* Left: Brand = home */}
         <button
           onClick={goHome}
@@ -160,22 +163,26 @@ const Header = ({ episodes = [], step, total, onJump, navItems }: Props) => {
           <img
             src="/icon.png"
             alt="科學好好聽"
-            className="w-9 h-9 rounded-full object-cover"
+            className={`rounded-full object-cover ${isHome ? "w-11 h-11 ring-[3px] ring-white" : "w-9 h-9"}`}
           />
           <span className="flex items-baseline gap-1.5">
-            <span className="font-extrabold text-white text-base leading-none">科學好好聽</span>
+            <span className={`text-white leading-none ${isHome ? "font-black text-lg" : "font-extrabold text-base"}`}>科學好好聽</span>
             {hasStepper && (<span className="hidden sm:inline font-extrabold text-accent text-base leading-none">科普伴讀</span>)}
           </span>
         </button>
 
         {/* Center: 首頁區塊導覽（只在桌機顯示，手機保持精簡） */}
         {hasNav && (
-          <nav aria-label="首頁區塊" className="hidden md:flex items-center gap-1 flex-1 justify-center">
+          <nav aria-label="首頁區塊" className={`hidden md:flex items-center ${isHome ? "rounded-full bg-white p-1 shadow-[0_10px_16px_-6px_hsl(var(--home-ink)/0.45)]" : "gap-1 flex-1 justify-center"}`}>
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className={`whitespace-nowrap rounded-full px-3 transition-colors focus-visible:outline-none focus-visible:ring-2 ${
+                  isHome
+                    ? "py-2 text-sm font-bold text-home-ink hover:bg-home-mist focus-visible:ring-home-teal lg:px-4 lg:text-base"
+                    : "py-1.5 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white focus-visible:ring-accent"
+                }`}
               >
                 {item.label}
               </a>
@@ -193,7 +200,7 @@ const Header = ({ episodes = [], step, total, onJump, navItems }: Props) => {
                   width: searchOpen ? (typeof window !== "undefined" && window.innerWidth < 640 ? 180 : 240) : 36,
                 }}
                 transition={{ type: "spring", stiffness: 280, damping: 26 }}
-                className={`relative h-9 flex items-center overflow-visible bg-white/10 hover:bg-accent/40 backdrop-blur-md rounded-full shadow-sm transition-colors ${searchOpen ? "px-3" : ""
+                className={`relative h-9 flex items-center overflow-visible rounded-full shadow-sm transition-colors ${isHome ? "bg-home-ink ring-[3px] ring-white" : "bg-white/10 hover:bg-accent/40 backdrop-blur-md"} ${searchOpen ? "px-3" : ""
                   }`}
               >
                 <AnimatePresence>

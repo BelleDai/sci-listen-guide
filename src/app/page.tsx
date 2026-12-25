@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/app/home-font/home-font.css";
 import Header, { type HeaderNavItem } from "@/components/episode/Header";
 import {
   buildOpenGraph,
@@ -20,10 +21,11 @@ import {
   getFeaturedLabs,
   getHeroContent,
   getSiteLinks,
-  getSolarStarContent,
+  getYouTubeContent,
   resolveHeroCards,
 } from "@/lib/home-content";
 import { sortPodcastEpisodesByDate } from "@/lib/podcast";
+import { formatDuration, getVideos } from "@/lib/videos";
 import type { PodcastListItem } from "@/types/podcast-list";
 import HeroSection from "@/components/home/HeroSection";
 import PodcastSection from "@/components/home/PodcastSection";
@@ -31,7 +33,7 @@ import UniverseSection from "@/components/home/UniverseSection";
 import { getUniverseGroups, universeLink } from "@/lib/universe";
 import { getEpisodeLinksByGuid } from "@/lib/episode-links";
 import InteractiveLabsSection from "@/components/home/InteractiveLabsSection";
-import SolarStarSection from "@/components/home/SolarStarSection";
+import YouTubeSection from "@/components/home/YouTubeSection";
 import LearningResourcesSection, {
   type ResourceGameGroup,
   type ResourceGuide,
@@ -136,8 +138,8 @@ const GAME_ORDER: EpisodeQuizGameId[] = ["colorful-balloons", "golden-coins", "t
 const homeNavItems: HeaderNavItem[] = [
   { label: "Podcast", href: "#podcast" },
   { label: "宇宙群島", href: "#universe" },
+  { label: "YouTube", href: "#youtube" },
   { label: "實驗室", href: "#explore" },
-  { label: "Solar Star", href: "#solar" },
   { label: "學習資源", href: "#resources" },
   { label: "關於", href: "#about" },
 ];
@@ -185,8 +187,20 @@ export default async function Home() {
   const heroContent = getHeroContent();
   const heroCards = resolveHeroCards(heroContent, latestPodcastEpisodes);
   const featuredLabs = getFeaturedLabs();
-  const solarStar = getSolarStarContent();
   const siteLinks = getSiteLinks();
+  const { shelves, ...youtube } = getYouTubeContent();
+  const videoShelves = shelves.map((shelf) => ({
+    ...shelf,
+    videos: getVideos()
+      .filter((video) => video.series.id === shelf.id)
+      .slice(0, shelf.maxVideos)
+      .map(({ id, title, label, seconds }) => ({
+        youtubeId: id,
+        title,
+        label,
+        duration: seconds ? formatDuration(seconds) : undefined,
+      })),
+  }));
   const faqItems = getHomeFaqItems(podcastList.count);
   const structuredData = buildStructuredData([
     ...siteLinks.podcastPlatforms.map((platform) => platform.href),
@@ -199,13 +213,13 @@ export default async function Home() {
   };
 
   return (
-    <>
+    <div className="home-theme">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
-      <Header episodes={searchIndex} navItems={homeNavItems} />
-      <main className="text-foreground min-h-screen">
+      <Header episodes={searchIndex} navItems={homeNavItems} variant="home" />
+      <main className="min-h-screen overflow-x-clip">
         {/* 01｜Hero */}
         <HeroSection content={heroContent} cards={heroCards} />
 
@@ -220,11 +234,11 @@ export default async function Home() {
         {/* 03｜宇宙群島：用地圖看見所有主題 */}
         <UniverseSection groups={universeGroups} links={universeLinks} />
 
-        {/* 04｜互動實驗室 */}
-        <InteractiveLabsSection labs={featuredLabs.items} moreLink={featuredLabs.moreLink} />
+        {/* 04｜YouTube 放映室 */}
+        <YouTubeSection content={youtube} shelves={videoShelves} />
 
-        {/* 05｜Solar Star */}
-        <SolarStarSection {...solarStar} />
+        {/* 05｜互動實驗室 */}
+        <InteractiveLabsSection labs={featuredLabs.items} moreLink={featuredLabs.moreLink} />
 
         {/* 06｜更多親子學習資源 */}
         <LearningResourcesSection guides={resourceGuides} gameGroups={getGameGroups()} />
@@ -235,7 +249,7 @@ export default async function Home() {
         {/* 08｜家長常見問題 */}
         <FaqSection items={faqItems} />
       </main>
-      <SiteFooter links={siteLinks} />
-    </>
+      <SiteFooter links={siteLinks} variant="home" />
+    </div>
   );
 }

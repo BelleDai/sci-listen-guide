@@ -7,7 +7,7 @@
  * 分頁（名稱需完全相同）：
  *   hero_cards   → src/content/home/hero.json        的 cards
  *   labs         → src/content/home/labs.json        的 items
- *   solar_videos → src/content/home/solar-star.json  的 videos
+ * （YouTube 影片不在試算表裡，由 scripts/sync-youtube.ts 依播放清單同步）
  *
  * 用法：
  *   HOME_CONTENT_SHEET_ID=<試算表 ID> npx tsx scripts/sync-home-content.ts
@@ -24,7 +24,6 @@ import { z } from "zod";
 import {
   heroContentSchema,
   labsContentSchema,
-  solarStarContentSchema,
 } from "../src/lib/home-content-schema";
 
 type ColumnType = "string" | "number" | "boolean" | "youtubeId" | "heroSource";
@@ -79,21 +78,6 @@ const TABS: TabConfig[] = [
       url: "string",
       status: "string",
       featured: "boolean",
-      sortOrder: "number",
-    },
-  },
-  {
-    tab: "solar_videos",
-    file: path.join(CONTENT_DIR, "solar-star.json"),
-    listKey: "videos",
-    schema: solarStarContentSchema,
-    signatureColumn: "youtubeId",
-    columns: {
-      id: "string",
-      youtubeId: "youtubeId",
-      title: "string",
-      description: "string",
-      status: "string",
       sortOrder: "number",
     },
   },

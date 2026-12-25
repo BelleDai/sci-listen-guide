@@ -36,12 +36,21 @@ function FooterLink({ href, children }: { href: string; children: React.ReactNod
   );
 }
 
-export default function SiteFooter({ links }: { links: SiteLinks }) {
+interface Props {
+  links: SiteLinks;
+  /** "home"：首頁湖水綠配色；預設為深色主題（伴讀列表頁） */
+  variant?: "default" | "home";
+}
+
+export default function SiteFooter({ links, variant = "default" }: Props) {
+  const isHome = variant === "home";
   const featuredPlatforms = links.podcastPlatforms.filter((platform) => platform.featured);
 
   return (
-    <footer className="section-band section-band-footer relative isolate px-4 pb-10 pt-10 sm:pt-12">
-      <FloatingDecor count={5} />
+    <footer
+      className={`relative isolate px-4 pb-10 ${isHome ? "bg-home-teal pt-14 text-white sm:pt-16" : "section-band section-band-footer pt-10 sm:pt-12"}`}
+    >
+      {!isHome && <FloatingDecor count={5} />}
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2.5">
@@ -49,7 +58,7 @@ export default function SiteFooter({ links }: { links: SiteLinks }) {
             <img src="/icon.png" alt="" className="h-10 w-10 rounded-full object-cover" />
             <span className="text-lg font-extrabold text-white">科學好好聽</span>
           </div>
-          <p className="mt-3 max-w-xs text-sm leading-6 text-white/65">
+          <p className={`mt-3 max-w-xs text-sm leading-6 ${isHome ? "text-white/90" : "text-white/65"}`}>
             永遠對世界抱持好奇心。給孩子的原創繁中科學 Podcast、科普伴讀與闖關遊戲。
           </p>
         </div>
@@ -115,7 +124,7 @@ export default function SiteFooter({ links }: { links: SiteLinks }) {
         </div>
       </div>
 
-      <p className="mx-auto mt-8 w-full max-w-5xl border-t border-white/10 pt-5 text-xs text-white/50">© 科學好好聽</p>
+      <p className={`mx-auto mt-8 w-full max-w-5xl border-t pt-5 text-xs ${isHome ? "border-white/25 text-white/85" : "border-white/10 text-white/50"}`}>© 科學好好聽</p>
     </footer>
   );
 }

@@ -160,16 +160,19 @@ export const trackInteractiveLabClick = (labId: string, labTitle: string, positi
 };
 
 /**
- * Called when a Solar Star video starts: by a click (the YouTube player loads only after it),
+ * Called when a home-page YouTube video starts: by a click (the YouTube player loads only after it),
  * or automatically after the previous video ended.
+ * 太陽系小劇場沿用原本的事件名稱，歷史數據才能接續比較。
  */
-export const trackSolarVideoPlay = (
+export const trackYouTubeVideoPlay = (
+  shelfId: string,
   youtubeId: string,
   videoTitle: string,
   position: number,
   trigger: "click" | "autoplay_next"
 ) =>
-  trackEvent("solar_video_play", {
+  trackEvent(shelfId === "solar-theater" ? "solar_video_play" : "youtube_video_play", {
+    video_series: shelfId,
     video_id: youtubeId,
     video_title: videoTitle,
     video_position: position,

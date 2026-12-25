@@ -1,5 +1,7 @@
-import { Award, GraduationCap, ShieldCheck, ThumbsUp } from "lucide-react";
+import { Award, Check, GraduationCap, ThumbsUp } from "lucide-react";
 import HighlightText from "@/components/home/HighlightText";
+import { PillIcon, pillClass } from "@/components/home/Pill";
+import SectionHeading from "@/components/home/SectionHeading";
 import type { BrandContent } from "@/lib/home-content";
 
 const credentialIcons = { graduation: GraduationCap, award: Award };
@@ -9,37 +11,36 @@ export default function BrandSection({ content }: { content: BrandContent }) {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="section-band section-band-teal scroll-mt-20 px-4 py-10 sm:py-14"
+      className="scroll-mt-16 bg-home-cream px-4 py-16 text-home-ink sm:py-24"
     >
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10">
+      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-14">
         <div className="relative mx-auto flex w-full max-w-md justify-center lg:max-w-none">
-          <div className="absolute inset-6 rounded-full bg-accent/15 blur-3xl" aria-hidden="true" />
+          <div className="absolute bottom-0 left-1/2 aspect-square w-[88%] max-w-[460px] -translate-x-1/2 rounded-full bg-home-aqua" aria-hidden="true" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={content.image}
             alt={content.imageAlt}
             loading="lazy"
             decoding="async"
-            className="relative max-h-[360px] w-auto max-w-full object-contain sm:max-h-[480px]"
+            className="home-sticker relative max-h-[400px] w-auto max-w-full -rotate-2 object-contain sm:max-h-[540px]"
           />
         </div>
 
         <div className="min-w-0">
-          {content.eyebrow && (
-            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-accent/80">{content.eyebrow}</p>
-          )}
-          <h2 id="about-heading" className="text-2xl font-extrabold leading-tight text-white sm:text-3xl">
-            <HighlightText text={content.title} highlight={content.titleHighlight} />
-          </h2>
+          <SectionHeading
+            id="about-heading"
+            eyebrow={content.eyebrow}
+            title={<HighlightText text={content.title} highlight={content.titleHighlight} />}
+          />
 
           {content.credentials.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2">
+            <ul className="mt-6 flex flex-wrap gap-3">
               {content.credentials.map((credential) => {
                 const Icon = credentialIcons[credential.icon];
                 return (
                   <li
                     key={credential.text}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-secondary/35 bg-secondary/10 px-3 py-1.5 text-sm font-semibold text-secondary"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-home-sun px-4 py-2 text-sm font-black shadow-[0_6px_10px_-2px_hsl(var(--home-ink)/0.35)] ring-[3px] ring-white sm:text-base"
                   >
                     <Icon className="h-4 w-4" aria-hidden="true" />
                     {credential.text}
@@ -49,17 +50,19 @@ export default function BrandSection({ content }: { content: BrandContent }) {
             </ul>
           )}
 
-          <div className="mt-5 space-y-3 text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
+          <div className="mt-7 space-y-3.5 text-base font-medium leading-7 text-home-ink sm:text-lg sm:leading-8">
             {content.story.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
 
           {content.values.length > 0 && (
-            <ul className="mt-5 grid grid-cols-1 gap-2.5 text-base text-white/80 sm:grid-cols-2">
+            <ul className="mt-6 grid grid-cols-1 gap-3 text-base font-bold sm:grid-cols-2">
               {content.values.map((value) => (
-                <li key={value} className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 flex-shrink-0 text-accent" aria-hidden="true" />
+                <li key={value} className="flex items-center gap-2.5">
+                  <span className="grid h-7 w-7 flex-shrink-0 place-items-center rounded-full bg-home-teal text-white" aria-hidden="true">
+                    <Check className="h-4 w-4" strokeWidth={3.5} />
+                  </span>
                   {value}
                 </li>
               ))}
@@ -71,11 +74,11 @@ export default function BrandSection({ content }: { content: BrandContent }) {
               href={content.cta.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-[#1877F2] px-6 py-3 text-base font-semibold text-white transition hover:bg-[#2b85f5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:w-auto"
+              className={`mt-9 ${pillClass("teal")}`}
             >
-              <ThumbsUp className="h-5 w-5" aria-hidden="true" />
               {content.cta.label}
               <span className="sr-only">（另開新視窗）</span>
+              <PillIcon tone="teal"><ThumbsUp className="h-5 w-5" strokeWidth={2.5} /></PillIcon>
             </a>
           )}
         </div>

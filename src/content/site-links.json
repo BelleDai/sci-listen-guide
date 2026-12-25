@@ -28,14 +28,14 @@
   "footerLinks": [
     { "label": "Podcast 節目", "href": "/#podcast" },
     { "label": "宇宙群島", "href": "https://play.kidsci.app/" },
+    { "label": "影片放映室", "href": "/videos" },
     { "label": "互動實驗室", "href": "https://lab.kidsci.app/" },
-    { "label": "Solar Star", "href": "/#solar" },
     { "label": "科普伴讀", "href": "/guide" },
     { "label": "遊戲基地", "href": "/games" }
   ],
   "social": [
     { "id": "facebook", "label": "Facebook", "href": "https://www.facebook.com/profile.php?id=61577975781160" },
-    { "id": "youtube", "label": "YouTube", "href": "https://www.youtube.com/@tarohuangtw" },
+    { "id": "youtube", "label": "YouTube", "href": "https://www.youtube.com/@kidscitw" },
     { "id": "email", "label": "Email", "href": "mailto:taro.tw+kidsci@gmail.com" }
   ]
 }

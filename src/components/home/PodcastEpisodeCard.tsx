@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BookOpen, FlaskConical, Orbit, Radio } from "lucide-react";
 import { AppleIcon, SpotifyIcon } from "@/components/home/PlatformIcons";
+import Sticker from "@/components/home/Sticker";
 import type { EpisodeLinks } from "@/types/episode-links";
 import type { PodcastListItem } from "@/types/podcast-list";
 import { withUtm } from "@/lib/site";
@@ -48,9 +49,13 @@ function getListenLinks(episode: PodcastListItem): ListenLink[] {
   return links;
 }
 
-/** 連到宇宙群島／實驗遊戲的外框按鈕（和「科普伴讀」同一種樣式） */
-const siteLinkClass =
-  "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 sm:text-sm";
+/** 科普伴讀／實驗遊戲／宇宙群島按鈕；最新一集在深藍卡片上，其餘在白色卡片上 */
+const siteLinkClass = (featured: boolean) =>
+  `inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 sm:text-sm ${
+    featured
+      ? "bg-white/15 text-white hover:bg-white/25 focus-visible:ring-white"
+      : "bg-home-mist text-home-ink hover:bg-home-aqua focus-visible:ring-home-teal"
+  }`;
 
 interface Props {
   episode: PodcastListItem;
@@ -72,13 +77,17 @@ export default function PodcastEpisodeCard({ episode, guideId, links, source, va
 
   return (
     <article
-      className={`flex gap-3 rounded-2xl border bg-white/[0.07] p-3.5 backdrop-blur-md sm:p-4 ${
-        featured ? "border-secondary/35 sm:gap-5 sm:p-5" : "border-white/15"
+      className={`relative flex ${
+        featured
+          ? "flex-col gap-5 rounded-[2.25rem] bg-home-navy p-5 text-white shadow-[0_26px_34px_-14px_hsl(var(--home-ink)/0.5)] sm:flex-row sm:items-center sm:gap-9 sm:p-8"
+          : "gap-4 rounded-3xl bg-white p-3.5 text-home-ink shadow-[0_18px_26px_-14px_hsl(var(--home-ink)/0.4)] sm:p-4"
       }`}
     >
       <div
-        className={`relative flex-shrink-0 self-start overflow-hidden rounded-xl bg-white/10 ${
-          featured ? "h-28 w-28 sm:h-48 sm:w-48 lg:h-56 lg:w-56" : "h-20 w-20 sm:h-24 sm:w-24"
+        className={`flex-shrink-0 overflow-hidden bg-home-mist ${
+          featured
+            ? "aspect-square w-full max-w-[260px] -rotate-3 self-center rounded-[1.75rem] border-8 border-white shadow-[0_20px_26px_-8px_rgba(0,0,0,0.5)] sm:w-52 lg:w-64"
+            : "h-24 w-24 self-start rounded-2xl sm:h-28 sm:w-28"
         }`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -91,20 +100,20 @@ export default function PodcastEpisodeCard({ episode, guideId, links, source, va
         />
       </div>
 
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-2.5">
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
         <div className="min-w-0">
           {featured && (
-            <span className="mb-2 inline-flex rounded-full bg-secondary/15 px-2.5 py-0.5 text-xs font-semibold text-secondary">
+            <span className="mb-3 inline-flex -rotate-2 rounded-full bg-home-sun px-4 py-1.5 text-sm font-black text-home-ink ring-[3px] ring-white">
               ✦ 最新上架
             </span>
           )}
-          <p className="text-xs font-medium text-white/65 sm:text-sm">
-            {episodeLabel && <span className="mr-1.5 font-semibold text-accent">{episodeLabel}</span>}
+          <p className={`text-sm font-medium ${featured ? "text-white/90 sm:text-base" : "text-home-ink/80"}`}>
+            {episodeLabel && <span className={`mr-2 font-black ${featured ? "text-home-sun" : "text-home-rust"}`}>{episodeLabel}</span>}
             {meta}
           </p>
           <h3
-            className={`mt-1 font-semibold leading-snug text-white/95 ${
-              featured ? "text-lg sm:text-xl" : "line-clamp-2 text-sm sm:text-base"
+            className={`mt-1 font-black ${
+              featured ? "text-2xl leading-tight sm:text-3xl" : "line-clamp-2 text-base leading-snug sm:text-lg"
             }`}
           >
             {displayTitle}
@@ -128,7 +137,7 @@ export default function PodcastEpisodeCard({ episode, guideId, links, source, va
                   source,
                 });
               }}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-sm ${link.className}`}
+              className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-coral sm:text-sm ${link.className}`}
             >
               {link.icon}
               {link.platform === "apple_podcasts" ? "Podcasts" : link.label}
@@ -137,7 +146,7 @@ export default function PodcastEpisodeCard({ episode, guideId, links, source, va
           {guideId && (
             <Link
               href={`/guide/${guideId}`}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-accent/40 px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:text-sm"
+              className={siteLinkClass(featured)}
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />
               科普伴讀
@@ -151,7 +160,7 @@ export default function PodcastEpisodeCard({ episode, guideId, links, source, va
               onClick={() =>
                 trackPodcastEpisodeClick({ episodeId: episode.id, episodeTitle: episode.title, platform: "lab", source })
               }
-              className={`${siteLinkClass} border-secondary/45 text-secondary hover:bg-secondary/15 focus-visible:ring-secondary`}
+              className={siteLinkClass(featured)}
             >
               <FlaskConical className="h-4 w-4" aria-hidden="true" />
               玩實驗
@@ -164,7 +173,7 @@ export default function PodcastEpisodeCard({ episode, guideId, links, source, va
               onClick={() =>
                 trackPodcastEpisodeClick({ episodeId: episode.id, episodeTitle: episode.title, platform: "universe", source })
               }
-              className={`${siteLinkClass} border-white/30 text-white/85 hover:bg-white/10 focus-visible:ring-white`}
+              className={siteLinkClass(featured)}
             >
               <Orbit className="h-4 w-4" aria-hidden="true" />
               宇宙群島
@@ -172,6 +181,7 @@ export default function PodcastEpisodeCard({ episode, guideId, links, source, va
           )}
         </div>
       </div>
+      {featured && <Sticker name="chest" className="-bottom-6 -right-3 hidden w-36 rotate-6 md:block lg:-right-9 lg:w-44" />}
     </article>
   );
 }

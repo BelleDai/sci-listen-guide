@@ -1,0 +1,31 @@
+{
+  "eyebrow": "YOUTUBE 頻道",
+  "title": "科學好好聽，現在也好好看！",
+  "description": "跟著好奇號出發冒險，再用一分鐘解開太陽系的小問題。",
+  "channel": {
+    "name": "科學好好聽",
+    "handle": "@kidscitw",
+    "href": "https://www.youtube.com/@kidscitw"
+  },
+  "shelves": [
+    {
+      "id": "curiosity",
+      "title": "好奇號・宇宙大冒險",
+      "badge": "每集約 13 分鐘",
+      "format": "wide",
+      "playlistId": "PLPnoGU81Wg80",
+      "minSeconds": 300,
+      "maxVideos": 8,
+      "description": "小可和小博搭上好奇號，一站一站去冒險。目前播出「恐龍時光大冒險」，從化石偵探營一路走到恐龍滅絕之後。"
+    },
+    {
+      "id": "solar-theater",
+      "title": "太陽系小劇場",
+      "badge": "1 分鐘短片",
+      "format": "tall",
+      "playlistId": "PLSYl_hUWrfeY",
+      "maxVideos": 8,
+      "description": "太陽系的角色們有個性、也有笑點，用短短一分鐘看懂宇宙裡的科學。"
+    }
+  ]
+}

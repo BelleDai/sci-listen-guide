@@ -1,6 +1,7 @@
-import { Headphones } from "lucide-react";
 import PodcastBrowser from "@/components/home/PodcastBrowser";
 import PodcastPlatformBar from "@/components/home/PodcastPlatformBar";
+import SectionHeading from "@/components/home/SectionHeading";
+import Sticker from "@/components/home/Sticker";
 import type { PodcastPlatform } from "@/lib/home-content";
 import type { PodcastListItem } from "@/types/podcast-list";
 import type { EpisodeLinks } from "@/types/episode-links";
@@ -18,20 +19,15 @@ export default function PodcastSection({ latestEpisodes, guideByGuid, episodeLin
     <section
       id="podcast"
       aria-labelledby="podcast-heading"
-      className="section-band section-band-purple scroll-mt-20 px-4 py-10 sm:py-14"
+      className="relative scroll-mt-16 bg-home-cream px-4 py-16 sm:py-24"
     >
+      <Sticker name="star" className="-top-6 right-3 w-20 rotate-12 lg:-top-14 lg:right-[7%] lg:w-[124px]" />
       <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-6 max-w-2xl sm:mb-7">
-          <p className="mb-2 text-xs font-bold tracking-[0.18em] text-accent/80">PODCAST</p>
-          <h2 id="podcast-heading" className="flex items-center gap-2 text-2xl font-extrabold text-white sm:text-3xl">
-            <Headphones className="h-6 w-6 text-secondary" aria-hidden="true" />
-            全系列 200+ 集故事聽翻天
-          </h2>
-        </div>
+        <SectionHeading id="podcast-heading" eyebrow="PODCAST" title="全系列 200+ 集故事聽翻天" className="text-center" />
 
         <PodcastPlatformBar platforms={platforms} />
 
-        <div className="mt-8 sm:mt-9">
+        <div className="mt-14 sm:mt-20">
           <PodcastBrowser latestEpisodes={latestEpisodes} guideByGuid={guideByGuid} latestLinks={episodeLinks} />
         </div>
       </div>

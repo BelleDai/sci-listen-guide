@@ -1,8 +1,8 @@
 name: Sync Home Content
 
-# 編輯完 Google Sheets 後，到 GitHub → Actions → Sync Home Content → Run workflow 手動執行，
+# 編輯完 Google Sheets 或在 YouTube 上架新影片後，到 GitHub → Actions → Sync Home Content → Run workflow 手動執行，
 # 不必等每天 09:00 的 Daily Podcast Sync。
-# 流程：讀取試算表 → 驗證 → 有變更才 commit、build、部署。
+# 流程：讀取試算表與 YouTube 播放清單 → 驗證 → 有變更才 commit、build、部署。
 on:
   workflow_dispatch:
     inputs:
@@ -25,7 +25,7 @@ concurrency:
 
 jobs:
   sync:
-    name: Google Sheets → src/content/home → Build → Deploy
+    name: Google Sheets / YouTube → src/content → Build → Deploy
     runs-on: ubuntu-24.04
     timeout-minutes: 20
 
@@ -44,14 +44,20 @@ jobs:
 
       # 驗證失敗會在這一步停下並列出錯誤的分頁與列數，不會寫入或部署任何內容
       - name: Sync home content from Google Sheets
+        if: ${{ vars.HOME_CONTENT_SHEET_ID != '' }}
         env:
           HOME_CONTENT_SHEET_ID: ${{ vars.HOME_CONTENT_SHEET_ID }}
         run: npm run sync-home
 
+      # 首頁 YouTube 影片：讀播放清單，換成最新上架的 8 部；失敗不影響其他更新，網站沿用上一次的影片
+      - name: Sync latest YouTube videos
+        continue-on-error: true
+        run: npm run sync-youtube
+
       - name: Commit home content changes
         id: commit
         run: |
-          if git diff --quiet -- src/content/home; then
+          if git diff --quiet -- src/content; then
             echo "Home content is already up to date."
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -59,8 +65,8 @@ jobs:
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/content/home
-          git commit -m "chore: sync home content from Google Sheets"
+          git add src/content
+          git commit -m "chore: sync home content"
           git pull --rebase origin ${{ github.ref_name }}
           git push origin HEAD:${{ github.ref_name }}
           echo "changed=true" >> "$GITHUB_OUTPUT"
