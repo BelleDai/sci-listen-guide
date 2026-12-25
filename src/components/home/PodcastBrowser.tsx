@@ -72,14 +72,12 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid, latestLink
 
   return (
     <div>
-      <div className="mb-5 flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-6">
-        <p className="text-lg font-normal leading-8 text-white/70 md:pt-2">
+      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
+        <p className="text-2xl font-black leading-9 text-home-ink">
           {isSearching ? (
-            <span className="font-semibold text-accent/90">搜尋結果</span>
+            "搜尋結果"
           ) : (
-            <>
-              <span className="font-semibold text-accent/90">新故事</span>到站，準備開聽！
-            </>
+            "新故事到站，準備開聽！"
           )}
         </p>
         <div className="w-full md:max-w-sm">
@@ -88,7 +86,7 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid, latestLink
               搜尋 Podcast 節目
             </label>
             <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-white/55" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-home-ink/70" aria-hidden="true" />
               <input
                 id="podcast-search"
                 type="search"
@@ -100,14 +98,14 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid, latestLink
                 }}
                 placeholder="搜尋節目：恐龍、太陽系、EP.105…"
                 autoComplete="off"
-                className="h-12 w-full rounded-full border border-white/20 bg-white/[0.07] pl-12 pr-12 text-base text-white placeholder:text-white/45 transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/50 [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 w-full rounded-full border-2 border-home-ink/15 bg-white pl-12 pr-12 text-base font-medium text-home-ink shadow-[inset_0_3px_6px_hsl(var(--home-ink)/0.14)] placeholder:text-home-ink/60 transition focus:border-home-teal focus:outline-none focus:ring-2 focus:ring-home-teal/40 [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => updateQuery("")}
                   aria-label="清除搜尋"
-                  className="absolute right-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-white/70 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="absolute right-1.5 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-home-ink/70 hover:bg-home-ink/10 hover:text-home-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-teal"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -123,7 +121,7 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid, latestLink
 
       {!isSearching ? (
         latestEpisodes.length > 0 ? (
-          <div className="space-y-3 lg:space-y-4">
+          <div className="space-y-5">
             <PodcastEpisodeCard
               episode={latestEpisodes[0]}
               guideId={guideByGuid[latestEpisodes[0].id]}
@@ -131,7 +129,7 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid, latestLink
               source="home_latest"
               variant="featured"
             />
-            <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+            <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
               {latestEpisodes.slice(1).map((episode) => (
                 <PodcastEpisodeCard
                   key={episode.id}
@@ -144,36 +142,36 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid, latestLink
             </div>
           </div>
         ) : (
-          <p className="rounded-2xl border border-white/15 bg-white/[0.05] p-5 text-center text-white/75">
+          <p className="rounded-3xl bg-white shadow-[0_18px_26px_-14px_hsl(var(--home-ink)/0.4)] p-5 text-center">
             目前沒有可顯示的集數，請直接到下方的 Podcast 平台收聽。
           </p>
         )
       ) : status === "loading" || status === "idle" ? (
-        <div className="flex items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.05] p-6 text-white/75">
+        <div className="flex items-center justify-center gap-2 rounded-3xl bg-white shadow-[0_18px_26px_-14px_hsl(var(--home-ink)/0.4)] p-6">
           <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
           正在載入節目列表…
         </div>
       ) : status === "error" ? (
-        <div className="rounded-2xl border border-primary/40 bg-primary/10 p-5 text-center">
-          <p className="font-semibold text-white">節目列表暫時無法載入</p>
-          <p className="mt-1 text-sm text-white/70">請檢查網路後再試一次，或直接到下方的 Podcast 平台收聽。</p>
+        <div className="rounded-3xl bg-white shadow-[0_18px_26px_-14px_hsl(var(--home-ink)/0.4)] border-2 border-home-coral p-5 text-center">
+          <p className="font-black text-home-ink">節目列表暫時無法載入</p>
+          <p className="mt-1 text-sm text-home-ink/80">請檢查網路後再試一次，或直接到下方的 Podcast 平台收聽。</p>
           <button
             type="button"
             onClick={fetchEpisodes}
-            className="mt-3 inline-flex min-h-10 items-center rounded-full border border-white/30 px-4 py-2 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="mt-3 inline-flex min-h-10 items-center rounded-full bg-home-ink px-5 py-2 text-sm font-black text-white hover:bg-home-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-teal focus-visible:ring-offset-2"
           >
             重新載入
           </button>
         </div>
       ) : results.length === 0 ? (
-        <div className="rounded-2xl border border-white/15 bg-white/[0.05] p-5 text-center">
-          <p className="font-semibold text-white">找不到符合「{query.trim()}」的集數</p>
-          <p className="mt-1 text-sm text-white/70">試試更短的關鍵字或集數，或到下方的 Podcast 平台瀏覽全部節目。</p>
+        <div className="rounded-3xl bg-white shadow-[0_18px_26px_-14px_hsl(var(--home-ink)/0.4)] p-5 text-center">
+          <p className="font-black text-home-ink">找不到符合「{query.trim()}」的集數</p>
+          <p className="mt-1 text-sm text-home-ink/80">試試更短的關鍵字或集數，或到下方的 Podcast 平台瀏覽全部節目。</p>
         </div>
       ) : (
         <div>
-          <p className="mb-3 text-sm text-white/70">找到 {results.length} 集</p>
-          <div className="grid gap-3 lg:grid-cols-2 lg:gap-4">
+          <p className="mb-3 text-sm text-home-ink/80">找到 {results.length} 集</p>
+          <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
             {results.slice(0, visibleCount).map((episode) => (
               <PodcastEpisodeCard
                 key={episode.id}
@@ -188,7 +186,7 @@ export default function PodcastBrowser({ latestEpisodes, guideByGuid, latestLink
             <button
               type="button"
               onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-              className="mt-4 flex w-full min-h-11 items-center justify-center rounded-2xl border border-dashed border-secondary/35 px-4 py-3 text-white/80 transition-colors hover:border-accent/60 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="mt-4 flex w-full min-h-11 items-center justify-center rounded-full border-2 border-dashed border-home-ink/35 px-4 py-3 font-bold text-home-ink transition-colors hover:border-home-teal hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-teal"
             >
               顯示更多（還有 {results.length - visibleCount} 集）
             </button>

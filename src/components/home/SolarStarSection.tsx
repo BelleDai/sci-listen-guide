@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type RefObject } from "react";
-import { ArrowUpRight, Play, Sparkles } from "lucide-react";
-import FloatingDecor from "@/components/home/FloatingDecor";
+import { ArrowUpRight, Play } from "lucide-react";
 import { YouTubeIcon } from "@/components/home/PlatformIcons";
+import SectionHeading from "@/components/home/SectionHeading";
+import Sticker from "@/components/home/Sticker";
 import type { ExternalLink, SolarVideo } from "@/lib/home-content";
 import { trackOutboundClick, trackSolarVideoPlay } from "@/lib/analytics";
 
@@ -127,32 +128,33 @@ export default function SolarStarSection({ title, description, moreLink, videos 
     <section
       id="solar"
       aria-labelledby="solar-heading"
-      className="section-band section-band-space relative isolate scroll-mt-20 px-4 py-10 sm:py-14"
+      className="home-stars relative scroll-mt-16 bg-home-night px-4 py-16 text-white sm:py-24"
     >
-      <FloatingDecor iconSet="space" count={10} />
+      <Sticker name="saturn" className="-top-7 right-4 w-28 rotate-6 sm:-top-12 sm:right-[6%] sm:w-48" />
+      <Sticker name="rocket" className="bottom-24 left-[2%] hidden w-32 -rotate-12 xl:block" />
       <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-6 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-accent/80">SOLAR STAR</p>
-            <h2 id="solar-heading" className="flex items-center gap-2 text-2xl font-extrabold text-white sm:text-3xl">
-              <Sparkles className="h-6 w-6 text-secondary" aria-hidden="true" />
-              {title}
-            </h2>
-            <p className="mt-3 text-base leading-7 text-white/75 sm:text-lg sm:leading-8">{description}</p>
-          </div>
+        <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <SectionHeading
+            id="solar-heading"
+            eyebrow="SOLAR STAR"
+            title={title}
+            description={description}
+            tone="dark"
+            className="max-w-2xl"
+          />
           {moreLink && videos.length > 0 && (
             <MoreLink
               link={moreLink}
-              className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex min-h-12 w-fit flex-shrink-0 items-center gap-2 rounded-full bg-white px-5 text-base font-black text-home-ink transition-transform hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-home-coral"
             />
           )}
         </div>
 
         {!active ? (
-          <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-white/20 bg-white/[0.04] px-5 py-10 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-[1.875rem] border-2 border-dashed border-white/40 bg-white/10 px-5 py-10 text-center">
             <span className="text-5xl" aria-hidden="true">🎬</span>
-            <p className="text-lg font-semibold text-white">Solar Star 新影片即將在這裡上映</p>
-            <p className="max-w-md text-sm leading-6 text-white/70">
+            <p className="text-lg font-black">Solar Star 新影片即將在這裡上映</p>
+            <p className="max-w-md text-base leading-7 text-white/90">
               我們正在整理精選影片，敬請期待！現在也可以先到 YouTube 看看。
             </p>
             {moreLink && (
@@ -165,7 +167,7 @@ export default function SolarStarSection({ title, description, moreLink, videos 
         ) : (
           <div className="flex flex-col items-center gap-6 md:flex-row md:justify-center md:gap-8">
             <div className="w-full max-w-[400px] md:w-[340px] lg:w-[400px]">
-              <div className="relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/15 bg-black shadow-[var(--shadow-card)]">
+              <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[1.875rem] border-8 border-white bg-black shadow-[0_30px_40px_-12px_rgba(0,0,0,0.7)]">
                 {playing ? (
                   <iframe
                     ref={iframeRef}
@@ -181,7 +183,7 @@ export default function SolarStarSection({ title, description, moreLink, videos 
                     type="button"
                     onClick={() => play(activeIndex)}
                     aria-label={`播放影片：${active.title}`}
-                    className="group absolute inset-0 h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+                    className="group absolute inset-0 h-full w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-home-sun"
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -217,13 +219,13 @@ export default function SolarStarSection({ title, description, moreLink, videos 
                         type="button"
                         onClick={() => play(index)}
                         aria-pressed={isActive}
-                        className={`flex w-full flex-col gap-2 rounded-xl border p-1.5 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:flex-row md:items-center md:gap-3 md:p-2.5 ${
+                        className={`flex w-full flex-col gap-2 rounded-2xl p-1.5 text-left transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-home-coral md:flex-row md:items-center md:gap-3 md:p-2.5 ${
                           isActive
-                            ? "border-secondary/60 bg-[#29251c]"
-                            : "border-white/12 bg-[#121624] hover:border-white/30"
+                            ? "bg-home-sun text-home-ink"
+                            : "bg-white/12 text-white hover:bg-white/20"
                         }`}
                       >
-                        <span className="relative aspect-[9/16] w-full overflow-hidden rounded-md bg-black md:aspect-auto md:h-16 md:w-12 md:flex-shrink-0">
+                        <span className="relative aspect-[9/16] w-full overflow-hidden rounded-lg bg-black md:aspect-auto md:h-16 md:w-12 md:flex-shrink-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={thumbnailUrl(video.youtubeId, "mqdefault")}
@@ -234,8 +236,8 @@ export default function SolarStarSection({ title, description, moreLink, videos 
                           />
                         </span>
                         <span className="min-w-0 md:flex-1">
-                          <span className="line-clamp-2 block text-xs font-semibold text-white md:text-sm">{video.title}</span>
-                          <span className={`mt-1 hidden text-xs font-semibold md:block ${isActive ? "text-secondary" : "text-accent"}`}>
+                          <span className="line-clamp-2 block text-xs font-black md:text-base">{video.title}</span>
+                          <span className={`mt-1 hidden text-sm font-bold md:block ${isActive ? "" : "text-home-aqua"}`}>
                             {isActive ? (playing ? "播放中" : "目前選取") : "點擊播放"}
                           </span>
                         </span>

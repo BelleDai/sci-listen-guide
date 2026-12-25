@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
+import HeroWheel from "@/components/home/HeroWheel";
 import type { HeroCard } from "@/lib/home-content";
 import { trackHeroCardClick } from "@/lib/analytics";
 
@@ -33,6 +33,16 @@ function HeroCardLink({ card, position, className, children }: {
   );
 }
 
+const arrowClass =
+  "place-items-center rounded-full bg-white text-home-ink transition hover:bg-home-sun focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-home-coral";
+/** 手機、平板：放在面板下排 */
+const inlineArrowClass = `inline-grid h-11 w-11 lg:hidden ${arrowClass}`;
+/** 桌機：放在面板兩側 */
+const sideArrowClass = `absolute top-1/2 hidden h-14 w-14 -translate-y-1/2 shadow-[0_12px_18px_-6px_hsl(var(--home-ink)/0.5)] lg:grid ${arrowClass}`;
+
+/** 手指水平滑動超過這個距離（px）才換頁 */
+const SWIPE_DISTANCE = 40;
+
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 
 function subscribeReducedMotion(onChange: () => void) {
@@ -50,65 +60,90 @@ function usePrefersReducedMotion() {
   );
 }
 
+function subscribeVisibility(onChange: () => void) {
+  document.addEventListener("visibilitychange", onChange);
+  return () => document.removeEventListener("visibilitychange", onChange);
+}
+
+/** 分頁在背景時瀏覽器會停掉動畫，這時也要停止換頁，避免回來時一次補轉好幾圈 */
+function usePageHidden() {
+  return useSyncExternalStore(subscribeVisibility, () => document.hidden, () => false);
+}
+
 interface Props {
   cards: HeroCard[];
   /** 自動輪播間隔（秒），0 代表關閉 */
   autoplaySeconds: number;
-  /** 換到另一張卡片時通知外層（Hero 背景跟著換） */
-  onSelectedChange?: (index: number) => void;
 }
 
 /**
- * 精選卡片輪播。自動輪播時：滑鼠移入或鍵盤焦點在輪播內會暫停，
- * 也提供暫停／播放按鈕；系統開啟「減少動態效果」時不自動播放。
+ * 精選卡片輪播：上方是會轉動換色的大圖，下方面板的文字淡入淡出。
+ * 自動輪播時：滑鼠移入或鍵盤焦點在輪播內會暫停，也提供暫停／播放按鈕；
+ * 系統開啟「減少動態效果」時不自動播放，也不轉動。
  */
-export default function HeroFeatureCarousel({ cards, autoplaySeconds, onSelectedChange }: Props) {
-  const [api, setApi] = useState<CarouselApi>();
-  const [selected, setSelected] = useState(0);
+export default function HeroFeatureCarousel({ cards, autoplaySeconds }: Props) {
+  const [{ selected, turn }, setPosition] = useState({ selected: 0, turn: 0 });
   const [userPaused, setUserPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   const interacting = hovered || keyboardFocused;
   const prefersReducedMotion = usePrefersReducedMotion();
+  const pageHidden = usePageHidden();
+  const total = cards.length;
 
-  const autoplayAvailable = autoplaySeconds > 0 && cards.length > 1 && !prefersReducedMotion;
-  const autoplayRunning = autoplayAvailable && !userPaused && !interacting;
+  const autoplayAvailable = autoplaySeconds > 0 && total > 1 && !prefersReducedMotion;
+  const autoplayRunning = autoplayAvailable && !userPaused && !interacting && !pageHidden;
 
-  const onSelect = useCallback(
-    (emblaApi: NonNullable<CarouselApi>) => {
-      const index = emblaApi.selectedScrollSnap();
-      setSelected(index);
-      onSelectedChange?.(index);
-    },
-    [onSelectedChange]
-  );
-
-  useEffect(() => {
-    if (!api) return;
-    api.on("select", onSelect);
-    return () => {
-      api.off("select", onSelect);
-    };
-  }, [api, onSelect]);
+  const goTo = (index: number) =>
+    setPosition((current) => (index === current.selected ? current : { selected: index, turn: current.turn + 1 }));
+  const step = (offset: number) =>
+    setPosition((current) =>
+      total > 1 ? { selected: (current.selected + offset + total) % total, turn: current.turn + 1 } : current
+    );
 
   // 每次換到新的一張（手動或自動）都重新計時
   useEffect(() => {
-    if (!api || !autoplayRunning) return;
-    const timer = window.setTimeout(() => api.scrollNext(), autoplaySeconds * 1000);
+    if (!autoplayRunning) return;
+    const timer = window.setTimeout(
+      () => setPosition((current) => ({ selected: (current.selected + 1) % total, turn: current.turn + 1 })),
+      autoplaySeconds * 1000
+    );
     return () => window.clearTimeout(timer);
-  }, [api, autoplayRunning, autoplaySeconds, selected]);
+  }, [autoplayRunning, autoplaySeconds, turn, total]);
 
-  if (cards.length === 0) return null;
+  // 先載好其他卡片的圖，轉上來時才不會是空白
+  useEffect(() => {
+    for (const card of cards) {
+      if (card.image) new Image().src = card.image;
+    }
+  }, [cards]);
 
-  const total = cards.length;
+  if (total === 0) return null;
+
   const pad = (n: number) => String(n).padStart(2, "0");
 
   return (
-    <Carousel
-      setApi={setApi}
-      opts={{ loop: total > 1 }}
+    <div
+      role="region"
+      aria-roledescription="carousel"
       aria-label="精選內容"
-      className="w-full rounded-[1.5rem] border border-white/12 bg-card/60 p-3 shadow-[var(--shadow-card)] backdrop-blur-md sm:p-4"
+      className="mx-auto w-full max-w-[820px]"
+      onKeyDown={(e) => {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        step(e.key === "ArrowLeft" ? -1 : 1);
+      }}
+      onTouchStart={(e) => {
+        touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }}
+      onTouchEnd={(e) => {
+        if (!touchStart.current) return;
+        const dx = e.changedTouches[0].clientX - touchStart.current.x;
+        const dy = e.changedTouches[0].clientY - touchStart.current.y;
+        touchStart.current = null;
+        if (Math.abs(dx) > SWIPE_DISTANCE && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+      }}
       // 只有滑鼠移入與鍵盤焦點會暫停；觸控點擊不暫停，避免手機上卡在暫停狀態
       onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
       onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(false)}
@@ -117,119 +152,111 @@ export default function HeroFeatureCarousel({ cards, autoplaySeconds, onSelected
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setKeyboardFocused(false);
       }}
     >
-      <CarouselContent>
-        {cards.map((card, index) => {
-          const isActive = index === selected;
-          return (
-            <CarouselItem
-              key={card.id}
-              aria-label={`第 ${index + 1} 張，共 ${total} 張：${card.title}`}
-              aria-hidden={!isActive}
-              inert={!isActive}
-            >
-              <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#1e1c2a]/80">
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-card via-[#24304d] to-[#121a2c]">
-                  {card.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={card.image}
-                      alt={card.imageAlt || card.title}
-                      className="h-full w-full object-cover"
-                      loading={index === 0 ? "eager" : "lazy"}
-                      decoding="async"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center" aria-hidden="true">
-                      <div className="absolute h-40 w-40 rounded-full border border-accent/20" />
-                      <div className="absolute h-64 w-64 rounded-full border border-accent/10" />
-                      <span className="relative text-7xl drop-shadow-[0_0_24px_hsl(var(--accent)/0.35)]">
-                        {card.emoji ?? "✦"}
-                      </span>
-                    </div>
-                  )}
-                  <span className="absolute left-3 top-3 rounded-full bg-black/55 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-                    {card.label}
-                  </span>
-                </div>
+      <HeroWheel card={cards[selected]} index={selected} turn={turn} reducedMotion={prefersReducedMotion} />
 
-                <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
-                  <h3 className="line-clamp-2 text-lg font-bold leading-snug text-white sm:text-xl">{card.title}</h3>
-                  <p className="line-clamp-2 text-sm leading-6 text-white/75 sm:text-base">{card.description}</p>
+      <div className="relative z-10 -mx-3 -mt-[var(--hero-pivot)] sm:mx-0">
+        <div className="rounded-[2rem] border-4 border-white bg-home-ink px-4 pb-1.5 pt-3.5 text-white shadow-[0_20px_30px_-8px_hsl(var(--home-ink)/0.6)] sm:px-6">
+          {/* 所有卡片疊在同一格，面板高度固定，切換時不會跳動 */}
+          <div className="grid">
+            {cards.map((card, index) => {
+              const isActive = index === selected;
+              return (
+                <article
+                  key={card.id}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`第 ${index + 1} 張，共 ${total} 張：${card.title}`}
+                  aria-hidden={!isActive}
+                  inert={!isActive}
+                  className={`col-start-1 row-start-1 flex flex-col gap-3 transition-opacity motion-reduce:transition-none sm:flex-row sm:items-center sm:gap-6 ${
+                    isActive ? "opacity-100 delay-300 duration-500" : "opacity-0 duration-300"
+                  }`}
+                >
+                  <div className="min-w-0 flex-1 text-left">
+                    <div className="flex flex-col items-start gap-1.5 lg:flex-row lg:items-center lg:gap-3">
+                      <span className="flex-shrink-0 rounded-full bg-home-sun px-3 py-0.5 text-xs font-black text-home-ink sm:text-sm">
+                        {card.label}
+                      </span>
+                      <h3 className="line-clamp-2 text-base font-black leading-snug sm:text-lg lg:line-clamp-1">{card.title}</h3>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-sm leading-6 text-white/85">{card.description}</p>
+                  </div>
                   <HeroCardLink
                     card={card}
                     position={index + 1}
-                    className="mt-auto inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-secondary bg-[image:var(--gradient-primary)] px-5 py-2.5 text-sm font-bold text-primary-foreground shadow-[var(--shadow-glow)] transition-transform hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-card sm:text-base"
+                    className="mt-auto inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-home-sun px-6 py-2.5 text-base font-black text-home-ink transition-transform hover:scale-[1.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-home-ink sm:my-auto sm:flex-shrink-0"
                   >
                     {card.ctaLabel}
                     {isExternal(card.href) ? (
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowUpRight className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
                     ) : (
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      <ChevronRight className="h-4 w-4" strokeWidth={3} aria-hidden="true" />
                     )}
                     {isExternal(card.href) && <span className="sr-only">（另開新視窗）</span>}
                   </HeroCardLink>
-                </div>
-              </article>
-            </CarouselItem>
-          );
-        })}
-      </CarouselContent>
+                </article>
+              );
+            })}
+          </div>
 
-      {total > 1 && (
-        <div className="mt-3 flex items-center justify-between px-1">
-          <div className="flex items-center gap-1.5">
-            {cards.map((card, index) => (
-              <button
-                key={card.id}
-                type="button"
-                onClick={() => api?.scrollTo(index)}
-                aria-label={`顯示第 ${index + 1} 張：${card.title}`}
-                aria-current={index === selected ? "true" : undefined}
-                className="flex h-11 w-7 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full"
-              >
+          {total > 1 && (
+            <div className="mt-1 flex items-center justify-between gap-1">
+              <div className="flex min-w-0 flex-1 items-center">
+                {cards.map((card, index) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => goTo(index)}
+                    aria-label={`顯示第 ${index + 1} 張：${card.title}`}
+                    aria-current={index === selected ? "true" : undefined}
+                    className="flex h-11 min-w-0 max-w-7 flex-1 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-sun lg:h-8"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all ${index === selected ? "w-6 bg-home-sun" : "w-2 bg-white/50"}`}
+                    />
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-shrink-0 items-center gap-1 sm:gap-2">
+                {/* 自動輪播時不朗讀每次切換，避免干擾螢幕閱讀器 */}
                 <span
-                  className={`block h-2 rounded-full transition-all ${index === selected ? "w-6 bg-secondary" : "w-2 bg-white/35"}`}
-                />
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            {/* 自動輪播時不朗讀每次切換，避免干擾螢幕閱讀器 */}
-            <span
-              className="px-1 text-xs font-medium tabular-nums text-white/60"
-              aria-live={autoplayRunning ? "off" : "polite"}
-            >
-              {pad(selected + 1)} / {pad(total)}
-            </span>
-            {autoplayAvailable && (
-              <button
-                type="button"
-                onClick={() => setUserPaused((paused) => !paused)}
-                aria-label={userPaused ? "繼續自動輪播" : "暫停自動輪播"}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-              >
-                {userPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => api?.scrollPrev()}
-              aria-label="上一張"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => api?.scrollNext()}
-              aria-label="下一張"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
+                  className="whitespace-nowrap text-xs font-bold tabular-nums text-white/75 sm:px-1"
+                  aria-live={autoplayRunning ? "off" : "polite"}
+                >
+                  {pad(selected + 1)} / {pad(total)}
+                </span>
+                {autoplayAvailable && (
+                  <button
+                    type="button"
+                    onClick={() => setUserPaused((paused) => !paused)}
+                    aria-label={userPaused ? "繼續自動輪播" : "暫停自動輪播"}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-sun lg:h-8 lg:w-8"
+                  >
+                    {userPaused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                  </button>
+                )}
+                <button type="button" onClick={() => step(-1)} aria-label="上一張" className={inlineArrowClass}>
+                  <ChevronLeft className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => step(1)} aria-label="下一張" className={inlineArrowClass}>
+                  <ChevronRight className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          )}
         </div>
-      )}
-    </Carousel>
+
+        {total > 1 && (
+          <>
+            <button type="button" onClick={() => step(-1)} aria-label="上一張" className={`${sideArrowClass} -left-[76px]`}>
+              <ChevronLeft className="h-6 w-6" strokeWidth={3} aria-hidden="true" />
+            </button>
+            <button type="button" onClick={() => step(1)} aria-label="下一張" className={`${sideArrowClass} -right-[76px]`}>
+              <ChevronRight className="h-6 w-6" strokeWidth={3} aria-hidden="true" />
+            </button>
+          </>
+        )}
+      </div>
+    </div>
   );
 }

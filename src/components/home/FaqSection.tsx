@@ -1,4 +1,5 @@
-import { HelpCircle } from "lucide-react";
+import SectionHeading from "@/components/home/SectionHeading";
+import Sticker from "@/components/home/Sticker";
 
 export interface HomeFaqItem {
   question: string;
@@ -51,30 +52,28 @@ export default function FaqSection({ items }: { items: HomeFaqItem[] }) {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="section-band scroll-mt-20 px-4 py-10 sm:py-14"
+      className="relative scroll-mt-16 bg-home-peach px-4 py-16 text-home-ink sm:py-24"
     >
+      <Sticker name="jelly" className="-top-10 right-5 w-20 rotate-12 sm:-top-16 sm:right-[7%] sm:w-36" />
       <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-6 max-w-2xl sm:mb-8">
-          <p className="mb-2 text-xs font-bold tracking-[0.18em] text-accent/80">FAQ</p>
-          <h2 id="faq-heading" className="flex items-center gap-2 text-2xl font-extrabold text-white sm:text-3xl">
-            <HelpCircle className="h-6 w-6 text-secondary" aria-hidden="true" />
-            家長常見問題
-          </h2>
-          <p className="mt-3 text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-            關於適齡範圍、免費收聽管道與科普互動工具，一次解答
-          </p>
-        </div>
+        <SectionHeading
+          id="faq-heading"
+          eyebrow="FAQ"
+          title="家長常見問題"
+          description="關於適齡範圍、免費收聽管道與科普互動工具，一次解答"
+          className="mb-10 max-w-2xl"
+        />
 
-        <dl className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-5 md:grid-cols-2">
           {items.map((item) => (
             <div
               key={item.question}
-              className="rounded-2xl border border-white/12 bg-[#1e1c2a]/75 p-5 sm:p-6"
+              className="rounded-[1.75rem] bg-white p-6 shadow-[0_18px_26px_-14px_hsl(var(--home-ink)/0.4)] sm:p-7"
             >
-              <dt className="text-base font-bold leading-snug text-white sm:text-lg">
+              <dt className="text-lg font-black leading-snug sm:text-xl">
                 {item.question}
               </dt>
-              <dd className="mt-2.5 text-sm leading-7 text-white/75 sm:text-base">
+              <dd className="mt-2.5 text-base font-medium leading-7 text-home-ink/90">
                 {item.answer}
               </dd>
             </div>

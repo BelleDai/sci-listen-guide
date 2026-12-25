@@ -44,12 +44,34 @@ All colors MUST be HSL.
     --gradient-primary: linear-gradient(135deg, hsl(1 100% 73%), hsl(42 100% 66%));
     --gradient-accent: linear-gradient(135deg, hsl(198 71% 58%), hsl(174 70% 55%));
 
-    /* 首頁區塊色帶：相鄰區塊交替，讓段落分界清楚（保留深色品牌調性） */
-    --section-purple: 250 26% 14%;      /* 品牌深紫：Podcast */
-    --section-teal: 204 42% 11%;        /* 深藍綠：探索館、品牌區 */
-    --section-space: 230 48% 5%;        /* 深空黑：Solar Star */
-    --section-indigo: 236 30% 15%;      /* 靛紫：學習資源 */
-    --section-footer: 228 40% 4%;
+    --section-footer: 228 40% 4%;       /* 頁尾（伴讀列表頁） */
+
+    /* 首頁「湖水綠立體貼紙」配色；Tailwind 以 home-* 使用 */
+    --home-ink: 221 47% 20%;            /* #1b2a4a 主要文字、深色按鈕 */
+    --home-cream: 40 100% 96%;          /* #fff8ea 淺底 */
+    --home-teal: 184 76% 23%;           /* #0e6268 主色：Hero、頁尾 */
+    --home-navy: 217 60% 26%;           /* #1b3a6b 宇宙群島、最新一集 */
+    --home-night: 226 55% 12%;          /* 太陽系小劇場夜空 */
+    --home-peach: 21 100% 90%;          /* #ffddcb 實驗室、常見問題 */
+    --home-mist: 168 38% 88%;           /* 淡湖水綠：學習資源 */
+    --home-aqua: 172 40% 69%;           /* #8fcfc6 裝飾圓 */
+    --home-sun: 40 100% 67%;            /* #ffc857 主要按鈕、標記 */
+    --home-coral: 10 100% 76%;          /* #ff9a85 點綴 */
+    --home-lilac: 255 76% 83%;          /* #c5b3f5 主視覺轉盤 */
+    --home-rust: 10 62% 42%;            /* 淺底上的強調文字 */
+  }
+
+  /* 只套在首頁：伴讀、遊戲頁維持原本深色主題 */
+  .home-theme {
+    --background: var(--home-cream);
+    --foreground: var(--home-ink);
+    --card: var(--home-ink);
+    --card-foreground: 0 0% 100%;
+    --ring: var(--home-teal);
+    background-color: hsl(var(--home-cream));
+    color: hsl(var(--home-ink));
+    /* 精簡字體由 npm run home-font 產生；沒收錄的字用系統字體 */
+    font-family: "Home GoRound", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   }
 }
 
@@ -85,14 +107,44 @@ All colors MUST be HSL.
   .markdown-body strong { @apply text-secondary; }
 }
 
-/* 首頁區塊色帶：半透明讓背景裝飾隱約可見；上緣細線強化分界。
+/* 頁尾色帶（伴讀列表頁）。
    放在 @layer 之外，避免 Tailwind 依內容掃描結果把未偵測到的 class 清除 */
 .section-band {
   border-top: 1px solid hsl(0 0% 100% / 0.08);
   box-shadow: inset 0 18px 32px -24px rgba(0, 0, 0, 0.6);
 }
-.section-band-purple { background-color: hsl(var(--section-purple) / 0.92); }
-.section-band-teal { background-color: hsl(var(--section-teal) / 0.92); }
-.section-band-space { background-color: hsl(var(--section-space) / 0.94); }
-.section-band-indigo { background-color: hsl(var(--section-indigo) / 0.92); }
 .section-band-footer { background-color: hsl(var(--section-footer) / 0.96); }
+
+/* 首頁立體貼紙：近處的硬陰影＋遠處的柔陰影，看起來像浮在頁面上 */
+.home-sticker {
+  filter: drop-shadow(0 3px 2px hsl(var(--home-ink) / 0.28)) drop-shadow(0 14px 16px hsl(var(--home-ink) / 0.28));
+}
+
+/* 太陽系小劇場的星空底 */
+.home-stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent),
+    radial-gradient(2px 2px at 78% 12%, hsl(var(--home-sun)), transparent),
+    radial-gradient(1.5px 1.5px at 34% 62%, #fff, transparent),
+    radial-gradient(2.5px 2.5px at 61% 38%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 88% 74%, #fff, transparent),
+    radial-gradient(2px 2px at 22% 88%, hsl(var(--home-aqua)), transparent);
+  background-size: 420px 360px;
+}
+
+/* 首頁主視覺：大圖轉盤的尺寸。桌機依視窗高度縮放，讓標題、大圖與輪播面板都在第一幕 */
+.home-hero {
+  --hero-stage: clamp(190px, 54vw, 300px);  /* 面板上方看得到的高度 */
+  --hero-pivot: 60px;                       /* 轉軸藏在面板頂端以下多深 */
+  --hero-image: calc(var(--hero-stage) - 4px);
+  --hero-disc: min(calc(var(--hero-stage) + var(--hero-pivot)), 64vw, 400px);
+}
+@media (min-width: 1024px) {
+  .home-hero { --hero-stage: clamp(230px, calc(90svh - 352px), 400px); }
+}
+.home-hero-stage { height: calc(var(--hero-stage) + var(--hero-pivot)); }
+
+/* 半圓上的淡淡放射光，轉動時更明顯 */
+.home-hero-rays {
+  background-image: repeating-conic-gradient(from -90deg at 50% 100%, hsl(0 0% 100% / 0.24) 0 9deg, transparent 9deg 18deg);
+}

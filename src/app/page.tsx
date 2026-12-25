@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "@/app/home-font/home-font.css";
 import Header, { type HeaderNavItem } from "@/components/episode/Header";
 import {
   buildOpenGraph,
@@ -199,13 +200,13 @@ export default async function Home() {
   };
 
   return (
-    <>
+    <div className="home-theme">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }}
       />
-      <Header episodes={searchIndex} navItems={homeNavItems} />
-      <main className="text-foreground min-h-screen">
+      <Header episodes={searchIndex} navItems={homeNavItems} variant="home" />
+      <main className="min-h-screen overflow-x-clip">
         {/* 01｜Hero */}
         <HeroSection content={heroContent} cards={heroCards} />
 
@@ -235,7 +236,7 @@ export default async function Home() {
         {/* 08｜家長常見問題 */}
         <FaqSection items={faqItems} />
       </main>
-      <SiteFooter links={siteLinks} />
-    </>
+      <SiteFooter links={siteLinks} variant="home" />
+    </div>
   );
 }

@@ -1,6 +1,9 @@
 "use client";
 
-import { ArrowUpRight, FlaskConical } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { PillIcon, pillClass } from "@/components/home/Pill";
+import SectionHeading from "@/components/home/SectionHeading";
+import Sticker from "@/components/home/Sticker";
 import type { ExternalLink, LabItem } from "@/lib/home-content";
 import { trackInteractiveLabClick, trackOutboundClick } from "@/lib/analytics";
 import { LAB_SITE, withUtm } from "@/lib/site";
@@ -35,36 +38,33 @@ export default function InteractiveLabsSection({ labs, moreLink }: Props) {
     <section
       id="explore"
       aria-labelledby="explore-heading"
-      className="section-band section-band-teal scroll-mt-20 px-4 py-10 sm:py-14"
+      className="relative scroll-mt-16 bg-home-peach px-4 py-16 text-home-ink sm:py-24"
     >
+      <Sticker name="flask" className="-top-12 right-5 w-16 rotate-12 sm:-top-20 sm:right-[8%] sm:w-[118px]" />
       <div className="mx-auto w-full max-w-5xl">
-        <div className="mb-6 flex flex-col gap-3 sm:mb-7 sm:flex-row sm:items-end sm:justify-between">
-          <div className="max-w-2xl">
-            <p className="mb-2 text-xs font-bold tracking-[0.18em] text-accent/80">INTERACTIVE LAB</p>
-            <h2 id="explore-heading" className="flex items-center gap-2 text-2xl font-extrabold text-white sm:text-3xl">
-              <FlaskConical className="h-6 w-6 text-secondary" aria-hidden="true" />
-              互動實驗室
-            </h2>
-            <p className="mt-3 text-base leading-7 text-white/75 sm:text-lg sm:leading-8">
-              邊聽 Podcast，邊動手玩科學
-            </p>
-          </div>
+        <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+          <SectionHeading
+            id="explore-heading"
+            eyebrow="INTERACTIVE LAB"
+            title="互動實驗室"
+            description="邊聽 Podcast，邊動手玩科學"
+          />
           {moreLink && (
             <a
               href={moreLink.href}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackOutboundClick("kidsci_lab", "home_explore_section")}
-              className="inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full px-1 text-sm font-semibold text-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className={pillClass("ink")}
             >
               {moreLink.label}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only">（另開新視窗）</span>
+              <PillIcon tone="ink"><ArrowUpRight className="h-5 w-5" strokeWidth={3} /></PillIcon>
             </a>
           )}
         </div>
 
-        <ul className={`grid grid-cols-1 gap-4 ${gridColumns[labs.length] ?? gridColumns[4]}`}>
+        <ul className={`grid grid-cols-1 gap-6 ${gridColumns[labs.length] ?? gridColumns[4]}`}>
           {labs.map((lab, index) => (
             <li key={lab.id} className="min-w-0">
               <a
@@ -72,9 +72,9 @@ export default function InteractiveLabsSection({ labs, moreLink }: Props) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => trackInteractiveLabClick(lab.id, lab.title, index + 1)}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/12 bg-[#1e1c2a]/80 transition hover:-translate-y-1 hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="group flex h-full flex-col p-3 transition-transform hover:-translate-y-2 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-home-teal rounded-[1.875rem] bg-white shadow-[0_3px_3px_hsl(var(--home-ink)/0.12),0_24px_30px_-12px_hsl(var(--home-ink)/0.34)]"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-card via-[#24304d] to-[#121a2c]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.25rem] bg-home-navy">
                   {lab.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -86,18 +86,18 @@ export default function InteractiveLabsSection({ labs, moreLink }: Props) {
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center" aria-hidden="true">
-                      <div className="absolute h-32 w-32 rounded-full border border-accent/20" />
-                      <div className="absolute h-52 w-52 rounded-full border border-accent/10" />
-                      <span className="relative text-6xl drop-shadow-[0_0_24px_hsl(var(--accent)/0.35)] transition duration-300 group-hover:scale-110">
+                      <div className="absolute h-32 w-32 rounded-full border border-white/25" />
+                      <div className="absolute h-52 w-52 rounded-full border border-white/15" />
+                      <span className="relative text-6xl transition duration-300 group-hover:scale-110">
                         {lab.emoji ?? "🔬"}
                       </span>
                     </div>
                   )}
                 </div>
-                <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
-                  <h3 className="text-lg font-bold leading-snug text-white">{lab.title}</h3>
-                  <p className="text-sm leading-6 text-white/75 sm:text-base sm:leading-7">{lab.description}</p>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-1 text-sm font-semibold text-accent group-hover:text-white">
+                <div className="flex flex-1 flex-col gap-2 px-3 pb-3 pt-4">
+                  <h3 className="text-xl font-black leading-snug">{lab.title}</h3>
+                  <p className="text-base font-medium leading-7 text-home-ink/90">{lab.description}</p>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-base font-black text-home-rust group-hover:text-home-teal">
                     開始探索
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                     <span className="sr-only">（另開新視窗）</span>
@@ -108,22 +108,22 @@ export default function InteractiveLabsSection({ labs, moreLink }: Props) {
           ))}
         </ul>
 
-        <div className="mt-6 rounded-2xl border border-white/10 bg-[#1e1c2a]/55 p-4 sm:p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-white/90 sm:text-base">熱門實驗遊戲直達</h3>
+        <div className="mt-8 rounded-[1.875rem] bg-white/60 p-5 sm:p-6">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-lg font-black sm:text-xl">熱門實驗遊戲直達</h3>
             <a
               href={withUtm(`${LAB_SITE}catalog/`, "home_explore_section")}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackOutboundClick("kidsci_lab_catalog", "home_explore_section")}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-white sm:text-sm"
+              className="inline-flex min-h-11 items-center gap-1 rounded-full text-sm font-black text-home-rust hover:text-home-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-teal sm:text-base"
             >
               瀏覽完整 200+ 實驗目錄
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="sr-only">（另開新視窗）</span>
             </a>
           </div>
-          <ul className="flex flex-wrap gap-2">
+          <ul className="flex flex-wrap gap-2.5">
             {POPULAR_LABS.map((item, idx) => (
               <li key={item.id}>
                 <a
@@ -131,7 +131,7 @@ export default function InteractiveLabsSection({ labs, moreLink }: Props) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => trackInteractiveLabClick(item.id, item.title, labs.length + idx + 1)}
-                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/12 bg-white/5 px-3.5 py-1.5 text-sm font-medium text-white/85 transition hover:border-accent/50 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-sm font-bold shadow-[0_8px_12px_-5px_hsl(var(--home-ink)/0.35)] transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-home-teal sm:text-base"
                 >
                   <span aria-hidden="true">{item.emoji}</span>
                   {item.title}
