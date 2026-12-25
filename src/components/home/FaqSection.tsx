@@ -23,6 +23,11 @@ export function getHomeFaqItems(episodeCount: number): HomeFaqItem[] {
       answer: `可以！目前累積${countLabel}兒童科普故事（包含大量免費收聽集數與訂閱專屬進階單元），可在 Apple Podcasts、Spotify、KKBOX、YouTube，或直接打開免安裝的 3D「宇宙群島」（play.kidsci.app）線上收聽。`,
     },
     {
+      question: "《科學好好聽》有適合孩子看的科學影片嗎？",
+      answer:
+        "有！YouTube 頻道「科學好好聽」（@kidscitw）提供免費的繁體中文兒童科學動畫：「好奇號・宇宙大冒險」目前播出恐龍時光大冒險，每集約 13 分鐘；「太陽系小劇場」用不到一分鐘的短片解答太陽系的小問題。官網的影片放映室也能直接觀看，並附上文字介紹。",
+    },
+    {
       question: "節目涵蓋哪些科學主題？每集長度大約多久？",
       answer:
         "內容橫跨太空天文、火山與地球板塊、恐龍與化石、動物機制、人體奧秘、物理工程、科技與科學家故事等 22 座主題島嶼；每集約 10 至 30 分鐘，並持續每週更新。",
@@ -68,7 +73,7 @@ export default function FaqSection({ items }: { items: HomeFaqItem[] }) {
           {items.map((item) => (
             <div
               key={item.question}
-              className="rounded-[1.75rem] bg-white p-6 shadow-[0_18px_26px_-14px_hsl(var(--home-ink)/0.4)] sm:p-7"
+              className="rounded-[1.75rem] bg-white p-6 md:last:odd:col-span-2 shadow-[0_18px_26px_-14px_hsl(var(--home-ink)/0.4)] sm:p-7"
             >
               <dt className="text-lg font-black leading-snug sm:text-xl">
                 {item.question}

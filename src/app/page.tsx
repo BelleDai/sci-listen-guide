@@ -25,6 +25,7 @@ import {
   resolveHeroCards,
 } from "@/lib/home-content";
 import { sortPodcastEpisodesByDate } from "@/lib/podcast";
+import { formatDuration, getVideos } from "@/lib/videos";
 import type { PodcastListItem } from "@/types/podcast-list";
 import HeroSection from "@/components/home/HeroSection";
 import PodcastSection from "@/components/home/PodcastSection";
@@ -187,6 +188,19 @@ export default async function Home() {
   const heroCards = resolveHeroCards(heroContent, latestPodcastEpisodes);
   const featuredLabs = getFeaturedLabs();
   const siteLinks = getSiteLinks();
+  const { shelves, ...youtube } = getYouTubeContent();
+  const videoShelves = shelves.map((shelf) => ({
+    ...shelf,
+    videos: getVideos()
+      .filter((video) => video.series.id === shelf.id)
+      .slice(0, shelf.maxVideos)
+      .map(({ id, title, label, seconds }) => ({
+        youtubeId: id,
+        title,
+        label,
+        duration: seconds ? formatDuration(seconds) : undefined,
+      })),
+  }));
   const faqItems = getHomeFaqItems(podcastList.count);
   const structuredData = buildStructuredData([
     ...siteLinks.podcastPlatforms.map((platform) => platform.href),
@@ -221,7 +235,7 @@ export default async function Home() {
         <UniverseSection groups={universeGroups} links={universeLinks} />
 
         {/* 04｜YouTube 放映室 */}
-        <YouTubeSection content={getYouTubeContent()} />
+        <YouTubeSection content={youtube} shelves={videoShelves} />
 
         {/* 05｜互動實驗室 */}
         <InteractiveLabsSection labs={featuredLabs.items} moreLink={featuredLabs.moreLink} />

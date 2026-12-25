@@ -2,7 +2,7 @@
  * 讀取首頁可編輯內容（src/content/**.json）。
  * 在 build 時以 home-content-schema 驗證：JSON 格式錯誤會讓 build 失敗，而不是讓錯誤內容上線。
  * Hero 卡片、互動作品可由 Google Sheets 同步（scripts/sync-home-content.ts），
- * YouTube 影片由播放清單同步（scripts/sync-youtube.ts）。
+ * YouTube 影片（src/content/videos.json，見 lib/videos.ts）由播放清單同步（scripts/sync-youtube.ts）。
  */
 import { z } from "zod";
 import heroJson from "@/content/home/hero.json";
@@ -35,7 +35,6 @@ export type {
   SiteLinks,
   YouTubeContent,
   YouTubeShelf,
-  YouTubeVideo,
 } from "@/lib/home-content-schema";
 
 export type HeroCard = {

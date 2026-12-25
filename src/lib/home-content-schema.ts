@@ -129,28 +129,37 @@ export const labsContentSchema = z.object({
   items: uniqueIds(labItemSchema),
 });
 
+/** src/content/videos.json：由 scripts/sync-youtube.ts 產生，不要手動改 */
 export const youtubeVideoSchema = z.object({
+  /** 對應 youtube.json 的 shelves[].id */
+  series: z.string().min(1),
   youtubeId: z.string().regex(/^[\w-]{11}$/, "youtubeId 需為 11 碼 YouTube 影片 ID"),
   title: z.string().min(1),
   /** 系列與集數，例如「恐龍時光大冒險 D1」 */
   label: z.string().min(1).optional(),
-  duration: z.string().optional(),
-  /** 上架時間（ISO 8601），用來找出最新的影片 */
-  publishedAt: z.string().optional(),
+  /** 影片長度（秒） */
+  seconds: z.number().int().positive().optional(),
+  /** 上架時間（ISO 8601） */
+  publishedAt: z.string().min(1),
+  /** YouTube 上的影片說明原文，含分段時間與主題標籤 */
+  description: z.string(),
 });
+
+export const youtubeVideosSchema = z.array(youtubeVideoSchema).min(1);
 
 export const youtubeShelfSchema = z.object({
   id: z.string().min(1),
   title: z.string().min(1),
   badge: z.string().min(1).optional(),
+  /** 影片列表頁的系列介紹 */
+  description: z.string().min(1),
   /** wide：橫式影片；tall：直式短片 */
   format: z.enum(["wide", "tall"]),
   playlistId: z.string().min(1),
   /** 同步時略過比這短的影片（預告、介紹） */
   minSeconds: z.number().int().min(0).optional(),
+  /** 首頁顯示最新幾支 */
   maxVideos: z.number().int().min(1),
-  /** 由 scripts/sync-youtube.ts 產生，最新的在前 */
-  videos: z.array(youtubeVideoSchema).min(1),
 });
 
 export const youtubeContentSchema = z.object({

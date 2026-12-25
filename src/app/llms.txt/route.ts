@@ -1,7 +1,8 @@
 import { getGuides } from "@/lib/guides";
-import { getSiteLinks } from "@/lib/home-content";
+import { getSiteLinks, getYouTubeContent } from "@/lib/home-content";
 import { formatPodcastDate, getPodcastDisplayTitle, getPodcastEpisodeLabel, sortPodcastEpisodesByDate } from "@/lib/podcast";
 import { LAB_SITE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, UNIVERSE_SITE } from "@/lib/site";
+import { getVideos } from "@/lib/videos";
 import type { PodcastListItem } from "@/types/podcast-list";
 import podcastList from "../../../public/podcast-list.json";
 
@@ -18,6 +19,8 @@ const LATEST_COUNT = 30;
 export async function GET() {
   const guides = await getGuides();
   const links = getSiteLinks();
+  const { shelves, channel } = getYouTubeContent();
+  const videos = getVideos();
   const episodes = sortPodcastEpisodesByDate(podcastList.episodes as PodcastListItem[]);
   const line = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -30,6 +33,7 @@ export async function GET() {
     "- 對象：4 到 12 歲的孩子與家長、老師",
     `- 收聽：${links.podcastPlatforms.map((p) => `[${p.label}](${p.href})`).join("、")}`,
     `- 科普伴讀：每一集的重點整理、名詞解釋、親子討論題與闖關小遊戲，免費、不用登入 ${SITE_URL}/guide`,
+    `- YouTube 頻道：[${channel.name} ${channel.handle}](${channel.href})，免費的繁體中文兒童科學動畫，全部影片與文字介紹 ${SITE_URL}/videos`,
     `- 宇宙群島：把每一集放在 3D 浮空島上，依主題逛全部節目，每集都有介紹頁 ${UNIVERSE_SITE}`,
     `- 實驗遊戲：搭配節目的科學互動實驗與遊戲，手機和電腦的瀏覽器都能玩 ${LAB_SITE}`,
     "",
@@ -37,6 +41,17 @@ export async function GET() {
     "",
     ...guides.map((g) => `- [${line(g.title)}](${SITE_URL}/guide/${g.id})${g.summary ? `：${line(g.summary)}` : ""}`),
     "",
+    ...shelves.flatMap((shelf) => {
+      const items = videos.filter((video) => video.series.id === shelf.id);
+      return [
+        `## 影片：${shelf.title}（${items.length} 支）`,
+        "",
+        shelf.description,
+        "",
+        ...items.map((video) => `- [${line(video.fullTitle)}](${SITE_URL}${video.path})：${line(video.summary)}`),
+        "",
+      ];
+    }),
     `## 最新節目（最近 ${Math.min(LATEST_COUNT, episodes.length)} 集）`,
     "",
     ...episodes.slice(0, LATEST_COUNT).map((ep) => {

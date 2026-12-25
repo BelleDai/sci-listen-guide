@@ -44,6 +44,7 @@ const isTextChar = (char) => {
 };
 
 const { episodes } = JSON.parse(read('public/podcast-list.json'));
+const videos = JSON.parse(read('src/content/videos.json'));
 const coreText = [
   ...readDir('src/components/home', '.tsx').map(stripComments),
   ...readDir('src/content/home', '.json'),
@@ -57,8 +58,8 @@ const core = new Set([...asciiAndPunctuation, ...coreText].filter(isTextChar));
 
 const counts = new Map();
 // 標題與關卡名稱會出現在首頁，加重計次讓它們集中在前面的小包
-const titleText = episodes.map((episode) => episode.title).join('') + read('public/stage_1_categories.json');
-const extraText = titleText.repeat(50) + read('src/components/games/data/episodeQuizzes.json');
+const titleText = [...episodes, ...videos].map((item) => item.title).join('') + read('public/stage_1_categories.json');
+const extraText = titleText.repeat(50) + read('src/components/games/data/episodeQuizzes.json') + videos.map((video) => video.description).join('');
 for (const char of extraText) {
   if (isTextChar(char) && !core.has(char)) counts.set(char, (counts.get(char) ?? 0) + 1);
 }

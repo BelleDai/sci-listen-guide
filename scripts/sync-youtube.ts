@@ -1,36 +1,55 @@
 /**
  * sync-youtube.ts
  *
- * 把 YouTube 播放清單裡「最新上架」的影片更新到首頁（src/content/home/youtube.json 的 videos）。
+ * 把 YouTube 播放清單裡的影片（標題、說明、長度、上架時間）同步到 src/content/videos.json。
+ * 首頁影片貨架、/videos 影片頁、sitemap.xml、llms.txt 都讀這一份。
  * GitHub Actions 每天 09:00 自動執行；也可以手動跑 npm run sync-youtube。
  *
- * 只看影片有沒有在播放清單裡，與清單內的排列順序無關；每排取上架時間最新的 maxVideos 支。
- * 其他欄位（標題、說明、minSeconds、maxVideos）不會被動到。
- * 讀不到影片或格式不符時整批中止、不寫檔，網站維持上一次的內容。
+ * 要同步哪些播放清單寫在 src/content/home/youtube.json 的 shelves；影片由新到舊排列，與清單內的順序無關。
+ * 讀不到播放清單或格式不符時整批中止、不寫檔，網站維持上一次的內容。
  */
 import fs from "fs";
 import path from "path";
 import { z } from "zod";
-import { youtubeContentSchema, type YouTubeVideo } from "../src/lib/home-content-schema";
+import { youtubeContentSchema, youtubeVideosSchema, type YouTubeVideo } from "../src/lib/home-content-schema";
 
-const FILE = path.resolve(process.cwd(), "src", "content", "home", "youtube.json");
+const CONTENT = path.resolve(process.cwd(), "src", "content");
+const SHELVES_FILE = path.join(CONTENT, "home", "youtube.json");
+const VIDEOS_FILE = path.join(CONTENT, "videos.json");
 
 const CHANNEL_ID = "UCtgFBSiNsdUgMUZestgs-0Q";
 /** 頻道「最新影片」清單：UULF 為一般影片、UUSH 為短片，各有最新 15 支 */
-const UPLOADS = { wide: CHANNEL_ID.replace(/^UC/, "UULF"), tall: CHANNEL_ID.replace(/^UC/, "UUSH") };
+const UPLOADS = [CHANNEL_ID.replace(/^UC/, "UULF"), CHANNEL_ID.replace(/^UC/, "UUSH")];
 
-type RawVideo = { youtubeId: string; title: string; duration?: string };
+const HEADERS = {
+  "Accept-Language": "zh-TW",
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
+};
+
+type Listed = { youtubeId: string; title: string; seconds?: number };
+type Details = { publishedAt: string; description: string; seconds?: number };
 type Json = { [key: string]: Json } & Json[];
 
+async function fetchText(url: string): Promise<string> {
+  const response = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`${url} HTTP ${response.status}`);
+  return response.text();
+}
+
+const toSeconds = (duration: string) => duration.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+
 /** 播放清單頁面內嵌的資料：一般影片是 lockupViewModel，短片是 shortsLockupViewModel */
-function collectVideos(node: Json | null, found: RawVideo[] = []): RawVideo[] {
+function collectVideos(node: Json | null, found: Listed[] = []): Listed[] {
   if (!node || typeof node !== "object") return found;
 
   const video = node.lockupViewModel;
   if (video) {
     const title = video.metadata?.lockupMetadataViewModel?.title?.content as unknown;
     const duration = JSON.stringify(video.contentImage ?? null).match(/"text":"(\d+(?::\d{2})+)"/)?.[1];
-    if (typeof title === "string") found.push({ youtubeId: String(video.contentId), title, duration });
+    if (typeof title === "string") {
+      found.push({ youtubeId: String(video.contentId), title, seconds: duration ? toSeconds(duration) : undefined });
+    }
   }
 
   const short = node.shortsLockupViewModel;
@@ -44,32 +63,50 @@ function collectVideos(node: Json | null, found: RawVideo[] = []): RawVideo[] {
   return found;
 }
 
-async function fetchPlaylist(playlistId: string): Promise<RawVideo[]> {
-  const response = await fetch(`https://www.youtube.com/playlist?list=${playlistId}`, {
-    headers: {
-      "Accept-Language": "zh-TW",
-      "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36",
-    },
-    signal: AbortSignal.timeout(30_000),
-  });
-  const data = (await response.text()).match(/ytInitialData = (\{[\s\S]*?\});<\/script>/)?.[1];
-  const videos = response.ok && data ? collectVideos(JSON.parse(data).contents) : [];
-  if (videos.length === 0) throw new Error(`播放清單 ${playlistId} 讀不到影片（HTTP ${response.status}）`);
+async function fetchPlaylist(playlistId: string): Promise<Listed[]> {
+  const html = await fetchText(`https://www.youtube.com/playlist?list=${playlistId}`);
+  const data = html.match(/ytInitialData = (\{[\s\S]*?\});<\/script>/)?.[1];
+  const videos = data ? collectVideos(JSON.parse(data).contents) : [];
+  if (videos.length === 0) throw new Error(`播放清單 ${playlistId} 讀不到影片`);
   return videos;
 }
 
-/** YouTube 官方 RSS：影片 ID → 上架時間 */
-async function fetchPublishedDates(playlistId: string): Promise<[string, string][]> {
-  const response = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`, {
-    signal: AbortSignal.timeout(30_000),
+const decodeXml = (text: string) =>
+  text
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
+
+/** YouTube 官方 RSS（每個清單 15 支）：上架時間與說明 */
+async function fetchFeed(playlistId: string): Promise<[string, Details][]> {
+  const xml = await fetchText(`https://www.youtube.com/feeds/videos.xml?playlist_id=${playlistId}`);
+  return (xml.match(/<entry>[\s\S]*?<\/entry>/g) ?? []).flatMap((entry): [string, Details][] => {
+    const id = entry.match(/<yt:videoId>([\w-]{11})</)?.[1];
+    const publishedAt = entry.match(/<published>([^<]+)</)?.[1];
+    const description = entry.match(/<media:description>([\s\S]*?)<\/media:description>/)?.[1] ?? "";
+    return id && publishedAt ? [[id, { publishedAt, description: decodeXml(description).trim() }]] : [];
   });
-  if (!response.ok) throw new Error(`讀不到 ${playlistId} 的上架時間（HTTP ${response.status}）`);
-  return [...(await response.text()).matchAll(/<yt:videoId>([\w-]{11})<[\s\S]*?<published>([^<]+)</g)].map(
-    ([, id, publishedAt]) => [id, publishedAt]
-  );
 }
 
-const toSeconds = (duration = "0") => duration.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+/** RSS 沒有的資料（較舊的影片、短片長度）改從影片頁讀；讀不到就略過，不影響其他影片 */
+async function fetchWatchPage(youtubeId: string): Promise<Details | undefined> {
+  try {
+    const html = await fetchText(`https://www.youtube.com/watch?v=${youtubeId}`);
+    const publishedAt = html.match(/"publishDate":"([^"]+)"/)?.[1];
+    const description = html.match(/"shortDescription":("(?:[^"\\]|\\.)*")/)?.[1];
+    const seconds = Number(html.match(/"lengthSeconds":"(\d+)"/)?.[1]);
+    if (!publishedAt || !description) return undefined;
+    return {
+      publishedAt: new Date(publishedAt).toISOString(),
+      description: (JSON.parse(description) as string).trim(),
+      seconds: seconds || undefined,
+    };
+  } catch {
+    return undefined;
+  }
+}
 
 /** 去掉主題標籤與頻道名；「系列 D1｜標題」拆出系列與集數 */
 function parseTitle(raw: string): Pick<YouTubeVideo, "title" | "label"> {
@@ -79,38 +116,50 @@ function parseTitle(raw: string): Pick<YouTubeVideo, "title" | "label"> {
 }
 
 async function main() {
-  const content = JSON.parse(fs.readFileSync(FILE, "utf-8")) as z.input<typeof youtubeContentSchema>;
+  const { shelves } = youtubeContentSchema.parse(JSON.parse(fs.readFileSync(SHELVES_FILE, "utf-8")));
+  const previous: YouTubeVideo[] = fs.existsSync(VIDEOS_FILE) ? JSON.parse(fs.readFileSync(VIDEOS_FILE, "utf-8")) : [];
+  const known = new Map(previous.map((video) => [video.youtubeId, video]));
 
-  for (const shelf of content.shelves) {
-    const [playlist, uploads, listed] = await Promise.all([
-      fetchPlaylist(shelf.playlistId),
-      fetchPublishedDates(UPLOADS[shelf.format]),
-      fetchPublishedDates(shelf.playlistId),
-    ]);
-    // RSS 各只列 15 支；已在首頁上的影片沿用先前記下的時間，兩邊都沒有的必定是舊片
-    const dates = new Map<string, string>([
-      ...shelf.videos.flatMap((video): [string, string][] => (video.publishedAt ? [[video.youtubeId, video.publishedAt]] : [])),
-      ...listed,
-      ...uploads,
-    ]);
-    const publishedTime = (video: RawVideo) => Date.parse(dates.get(video.youtubeId) ?? "") || 0;
-    shelf.videos = playlist
-      .filter((video) => toSeconds(video.duration) >= (shelf.minSeconds ?? 0))
-      .sort((a, b) => publishedTime(b) - publishedTime(a))
-      .slice(0, shelf.maxVideos)
-      .map(({ youtubeId, title, duration }) => ({
-        youtubeId,
-        ...parseTitle(title),
-        duration,
-        publishedAt: dates.get(youtubeId),
-      }));
-    console.log(`${shelf.title}：播放清單 ${playlist.length} 支，首頁顯示最新 ${shelf.videos.length} 支`);
-    for (const video of shelf.videos) console.log(`  ${video.publishedAt?.slice(0, 10) ?? "（日期不明）"} ${video.label ?? ""} ${video.title}`);
+  const [playlists, feeds] = await Promise.all([
+    Promise.all(shelves.map((shelf) => fetchPlaylist(shelf.playlistId))),
+    Promise.all([...UPLOADS, ...shelves.map((shelf) => shelf.playlistId)].map(fetchFeed)),
+  ]);
+  const feed = new Map(feeds.flat());
+
+  const videos: YouTubeVideo[] = [];
+  for (const [index, shelf] of shelves.entries()) {
+    const listed = playlists[index].filter((video) => (video.seconds ?? Infinity) >= (shelf.minSeconds ?? 0));
+    let added = 0;
+    for (const video of listed) {
+      const saved = known.get(video.youtubeId);
+      const fromFeed = feed.get(video.youtubeId);
+      const seconds = video.seconds ?? saved?.seconds;
+      const watch = (fromFeed ?? saved) && seconds ? undefined : await fetchWatchPage(video.youtubeId);
+      const details = fromFeed ?? saved ?? watch;
+      if (!details) {
+        console.warn(`  略過 ${video.youtubeId} ${video.title}：讀不到上架時間`);
+        continue;
+      }
+      added += 1;
+      videos.push({
+        series: shelf.id,
+        youtubeId: video.youtubeId,
+        ...parseTitle(video.title),
+        seconds: seconds ?? watch?.seconds,
+        publishedAt: details.publishedAt,
+        description: details.description,
+      });
+    }
+    console.log(`${shelf.title}：播放清單 ${playlists[index].length} 支，同步 ${added} 支`);
   }
+  videos.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 
-  const parsed = youtubeContentSchema.safeParse(content);
+  const parsed = youtubeVideosSchema.safeParse(videos);
   if (!parsed.success) throw new Error(z.prettifyError(parsed.error));
-  fs.writeFileSync(FILE, JSON.stringify(content, null, 2) + "\n");
+  for (const video of videos.filter((item) => !known.has(item.youtubeId))) {
+    console.log(`  新增 ${video.publishedAt.slice(0, 10)} ${video.label ?? ""} ${video.title}`);
+  }
+  fs.writeFileSync(VIDEOS_FILE, JSON.stringify(videos, null, 2) + "\n");
 }
 
 main().catch((error) => {

@@ -1,16 +1,30 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
+import { PillIcon, pillClass } from "@/components/home/Pill";
 import { YouTubeIcon } from "@/components/home/PlatformIcons";
 import SectionHeading from "@/components/home/SectionHeading";
 import YouTubeTv from "@/components/home/YouTubeTv";
 import { usePageHidden, usePrefersReducedMotion } from "@/components/home/autoplay-hooks";
-import type { YouTubeContent, YouTubeShelf, YouTubeVideo } from "@/lib/home-content";
+import type { YouTubeContent, YouTubeShelf as ShelfSettings } from "@/lib/home-content";
 import { trackOutboundClick, trackYouTubeVideoPlay } from "@/lib/analytics";
 
 const SOURCE = "home_youtube_section";
+
+/** 卡片與播放視窗需要的影片資料 */
+export interface YouTubeVideo {
+  youtubeId: string;
+  title: string;
+  /** 系列與集數，例如「恐龍時光大冒險 D1」 */
+  label?: string;
+  /** 例如 13:24 */
+  duration?: string;
+}
+
+type YouTubeShelf = ShelfSettings & { videos: YouTubeVideo[] };
 
 /** 每隔多久移動一部影片 */
 const MOVE_INTERVAL_MS = 3600;
@@ -327,8 +341,14 @@ function Player({ video, onEnded }: { video: YouTubeVideo; onEnded: () => void }
   );
 }
 
-export default function YouTubeSection({ content }: { content: YouTubeContent }) {
-  const { eyebrow, title, description, channel, shelves } = content;
+interface Props {
+  content: Omit<YouTubeContent, "shelves">;
+  /** 每排的影片，新到舊 */
+  shelves: YouTubeShelf[];
+}
+
+export default function YouTubeSection({ content, shelves }: Props) {
+  const { eyebrow, title, description, channel } = content;
   const [current, setCurrent] = useState<{ shelf: YouTubeShelf; index: number } | null>(null);
   const [userPaused, setUserPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -417,8 +437,14 @@ export default function YouTubeSection({ content }: { content: YouTubeContent })
           />
         ))}
       </div>
-      {!prefersReducedMotion && (
-        <div className="flex justify-center px-4">
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 px-4">
+        <Link href="/videos" className={pillClass("sun")}>
+          看全部影片
+          <PillIcon tone="sun">
+            <ChevronRight className="h-5 w-5" />
+          </PillIcon>
+        </Link>
+        {!prefersReducedMotion && (
           <button
             type="button"
             onClick={() => setUserPaused((value) => !value)}
@@ -427,8 +453,8 @@ export default function YouTubeSection({ content }: { content: YouTubeContent })
             {userPaused ? <Play className="h-4 w-4" aria-hidden="true" /> : <Pause className="h-4 w-4" aria-hidden="true" />}
             {userPaused ? "繼續移動" : "暫停移動"}
           </button>
-        </div>
-      )}
+        )}
+      </div>
 
       <Dialog.Root open={current !== null} onOpenChange={(open) => !open && setCurrent(null)}>
         <Dialog.Portal>

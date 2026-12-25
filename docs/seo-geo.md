@@ -6,9 +6,15 @@
 | 檔案 | 來源 | 用途 |
 |---|---|---|
 | `/robots.txt` | `src/app/robots.ts` | 全部爬蟲（含 GPTBot、ClaudeBot、PerplexityBot）都可讀，只擋 `/auth/` |
-| `/sitemap.xml` | `src/app/sitemap.ts` | 首頁、`/guide`、每一篇伴讀（含封面圖）、`/games` |
-| `/llms.txt` | `src/app/llms.txt/route.ts` | 給 AI 搜尋看的網站說明：節目介紹、收聽平台、全部伴讀、最新 30 集 |
+| `/sitemap.xml` | `src/app/sitemap.ts` | 首頁、`/guide`、每一篇伴讀（含封面圖）、`/videos`、每一支影片（含影片資料）、`/games` |
+| `/llms.txt` | `src/app/llms.txt/route.ts` | 給 AI 搜尋看的網站說明：節目介紹、收聽平台、YouTube 頻道、全部伴讀、全部影片、最新 30 集 |
 | `/guide` | `src/app/guide/page.tsx` | 全部伴讀的列表頁（伴讀頁原本只能從搜尋框找到，搜尋引擎連不到） |
+| `/videos`、`/videos/<YouTube ID>` | `src/app/videos/`、`src/content/videos.json` | YouTube 影片列表與每支影片的頁面（2026-12-25 加入） |
+
+影片頁 `/videos/<YouTube ID>`：播放器是頁面主角（Google 收錄影片的條件），下面是 YouTube 說明與分段目錄的文字；
+結構化資料是 VideoObject，分段目錄寫成 Clip，網址加 `?t=秒數` 會從那一段開始播。
+文字全部來自 YouTube 的影片說明，由 `npm run sync-youtube` 每天同步（見 `scripts/sync-youtube.ts`）：
+**在 YouTube 把說明寫好（第一段講重點、附上分段時間），官網和 AI 搜尋就會一起更新。**
 
 伴讀頁 `/guide/<id>`：canonical、結構化資料（LearningResource → PodcastEpisode、名詞解釋 DefinedTermSet、麵包屑），
 最下面的「給大人：本集重點整理」與「更多科普伴讀」是伺服器端產生的靜態文字（`src/components/episode/GuideDetails.tsx`）。

@@ -86,14 +86,14 @@ jobs:
       # Step 4: Commit regenerated podcast-list.json (and synced home content) back to git
       - name: Commit podcast-list.json changes
         run: |
-          if git diff --quiet -- public/podcast-list.json src/content/home; then
+          if git diff --quiet -- public/podcast-list.json src/content; then
             echo "podcast-list.json and home content are already up to date."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/podcast-list.json src/content/home
+          git add public/podcast-list.json src/content
           git commit -m "chore: update podcast list"
           git pull --rebase origin ${{ github.ref_name }}
           git push origin HEAD:${{ github.ref_name }}
