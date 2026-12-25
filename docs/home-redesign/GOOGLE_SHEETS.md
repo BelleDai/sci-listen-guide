@@ -3,7 +3,7 @@
 用一份 Google 試算表管理首頁的 **Hero 精選卡片**、**互動實驗室作品**，不需要改程式碼。
 
 ```
-Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Actions 驗證 ──▶ src/content/home/*.json ──▶ 重新部署網站
+Google 試算表 ──(每天自動／手動觸發)──▶ GitHub Actions 驗證 ──▶ src/content/home/*.json ──▶ 重新部署網站
 ```
 
 - 不使用任何帳號憑證：試算表只需設為「知道連結的任何人都可以檢視」，前端網頁完全不會接觸到試算表。
@@ -25,7 +25,7 @@ Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Acti
 6. **設定 GitHub 變數**：GitHub repo → Settings → Secrets and variables → Actions → **Variables** 分頁 →
    New repository variable：名稱 `HOME_CONTENT_SHEET_ID`，值填上一步的 ID。
    （ID 不是密碼，放在 Variables 即可。）
-7. **試跑一次**：GitHub → Actions → **Sync Home Content** → Run workflow。成功後網站會自動更新。
+7. **試跑一次**：GitHub → Actions → **Sync YouTube & Home Content** → Run workflow。成功後網站會自動更新。
 
 > 第 7 步的流程在這個分支合併到 `main` 之後才會出現在 Actions 清單中。
 
@@ -33,8 +33,8 @@ Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Acti
 
 ## 二、日常編輯
 
-- 改完試算表後，**不用做任何事**：每天台灣時間 09:00 的「Daily Podcast Sync」會一起同步並部署。
-- 想**立刻**更新：GitHub → Actions → **Sync Home Content** → Run workflow（約 3–5 分鐘上線）。
+- 改完試算表後，**不用做任何事**：「Sync YouTube & Home Content」每天自動同步，有變更才部署。
+- 想**立刻**更新：GitHub → Actions → **Sync YouTube & Home Content** → Run workflow（約 2–3 分鐘上線）。
 - **要下架**某一列：把 `status` 改成 `draft`，**不要刪除整列**（整個分頁沒有資料會被視為錯誤而中止同步）。
 - **排序**：看 `sortOrder` 數字由小到大，不看列的上下順序。
 - 第一列是欄位名稱，不要改名；可以在最右邊加自己的備註欄（同步時會忽略不認識的欄位）。
@@ -83,9 +83,9 @@ Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Acti
 ### YouTube 影片（不在試算表裡）
 
 首頁的 YouTube 影片會自動更新：把新影片加進「好奇號・宇宙大冒險」或「太陽系小劇場」播放清單，
-每天 09:00 的自動流程就會把每排換成**最新上架的 8 部**（與清單內的排列順序無關）。
+每天的自動流程就會把每排換成**最新上架的 8 部**（與清單內的排列順序無關）。
 
-想馬上更新：GitHub → Actions → **Sync Home Content** → Run workflow。
+想馬上更新：GitHub → Actions → **Sync YouTube & Home Content** → Run workflow。
 
 ---
 
@@ -123,7 +123,7 @@ Google 試算表 ──(每天 09:00 自動／手動觸發)──▶ GitHub Acti
 | id「…」重複 | 同一分頁有兩列 id 相同 |
 | 連結需為 #區塊、/站內路徑 或 https:// 網址 | 連結格式錯誤（例如少了 `https://`） |
 
-> 每日 09:00 的流程中，首頁內容同步失敗**不會**影響 Podcast 更新與部署；只有首頁內容維持舊版。
+> 試算表同步失敗**不會**影響 YouTube 影片與 Podcast 更新；只有首頁內容維持舊版，GitHub 會把這次執行標示為失敗。
 
 ---
 

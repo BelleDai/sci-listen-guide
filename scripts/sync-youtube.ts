@@ -3,7 +3,7 @@
  *
  * 把 YouTube 播放清單裡的影片（標題、說明、長度、上架時間）同步到 src/content/videos.json。
  * 首頁影片貨架、/videos 影片頁、sitemap.xml、llms.txt 都讀這一份。
- * GitHub Actions 每天 09:00 自動執行；也可以手動跑 npm run sync-youtube。
+ * GitHub Actions（Sync YouTube & Home Content）每天自動執行；也可以手動跑 npm run sync-youtube。
  *
  * 要同步哪些播放清單寫在 src/content/home/youtube.json 的 shelves；影片由新到舊排列，與清單內的順序無關。
  * 讀不到播放清單或格式不符時整批中止、不寫檔，網站維持上一次的內容。
