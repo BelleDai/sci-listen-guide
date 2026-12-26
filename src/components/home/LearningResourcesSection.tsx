@@ -3,7 +3,9 @@
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronRight, Gamepad2 } from "lucide-react";
+import SectionEdge, { EDGE_SPACE } from "@/components/home/SectionEdge";
 import SectionHeading from "@/components/home/SectionHeading";
+import { ContourPattern } from "@/components/home/SectionPattern";
 import Sticker from "@/components/home/Sticker";
 import { GAME_METADATA } from "@/components/games/core/gameMetadata";
 import type { EpisodeQuizGameId } from "@/components/games/core/episodeQuizzes";
@@ -64,13 +66,16 @@ export default function LearningResourcesSection({ guides, gameGroups }: Props) 
     <section
       id="resources"
       aria-labelledby="resources-heading"
-      className="relative scroll-mt-16 bg-home-mist px-4 py-16 text-home-ink sm:py-24"
+      className={`relative isolate scroll-mt-16 bg-home-lagoon px-4 pt-16 text-home-ink sm:pt-24 ${EDGE_SPACE}`}
     >
+      <SectionEdge shape="wave" className="text-home-lagoon" />
+      <ContourPattern />
       <Sticker name="balloons" className="-top-10 right-5 w-20 rotate-6 sm:-top-16 sm:right-[7%] sm:w-36" />
       <div className="mx-auto w-full max-w-5xl">
         <SectionHeading
           id="resources-heading"
           eyebrow="KEEP EXPLORING"
+          tone="vivid"
           title="更多親子學習資源"
           description="好奇心不只停在聽完：讀一篇科普伴讀、闖一關科學遊戲，讓知識繼續發芽。"
           className="mb-10 max-w-2xl"

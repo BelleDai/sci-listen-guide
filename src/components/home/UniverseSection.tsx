@@ -2,7 +2,9 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { PillIcon, pillClass } from "@/components/home/Pill";
+import SectionEdge, { EDGE_SPACE } from "@/components/home/SectionEdge";
 import SectionHeading from "@/components/home/SectionHeading";
+import { OrbitPattern } from "@/components/home/SectionPattern";
 import Sticker from "@/components/home/Sticker";
 import type { UniverseGroup } from "@/lib/universe";
 import { trackOutboundClick, trackUniverseClick } from "@/lib/analytics";
@@ -31,8 +33,10 @@ export default function UniverseSection({ groups, links }: Props) {
     <section
       id="universe"
       aria-labelledby="universe-heading"
-      className="relative scroll-mt-16 bg-home-navy px-4 py-16 text-white sm:py-24"
+      className={`relative isolate scroll-mt-16 bg-home-navy px-4 pt-16 text-white sm:pt-24 ${EDGE_SPACE}`}
     >
+      <SectionEdge shape="arc" className="text-home-navy" />
+      <OrbitPattern />
       <div className="mx-auto w-full max-w-5xl">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-14">
           <div className="min-w-0">

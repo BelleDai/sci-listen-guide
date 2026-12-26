@@ -26,7 +26,7 @@ export default async function VideoPageShell({ structuredData, children }: { str
     <div className="home-theme">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <Header episodes={searchIndex} navItems={navItems} variant="home" />
-      <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-20 pt-8 text-home-ink sm:pt-12">{children}</main>
+      <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-20 pt-8 text-home-ink sm:pb-36 sm:pt-12">{children}</main>
       <SiteFooter links={getSiteLinks()} variant="home" />
     </div>
   );

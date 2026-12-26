@@ -6,7 +6,9 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import { PillIcon, pillClass } from "@/components/home/Pill";
 import { YouTubeIcon } from "@/components/home/PlatformIcons";
+import SectionEdge, { EDGE_SPACE } from "@/components/home/SectionEdge";
 import SectionHeading from "@/components/home/SectionHeading";
+import { StrataPattern } from "@/components/home/SectionPattern";
 import YouTubeTv from "@/components/home/YouTubeTv";
 import { usePageHidden, usePrefersReducedMotion } from "@/components/home/autoplay-hooks";
 import type { YouTubeContent, YouTubeShelf as ShelfSettings } from "@/lib/home-content";
@@ -374,8 +376,10 @@ export default function YouTubeSection({ content, shelves }: Props) {
     <section
       id="youtube"
       aria-labelledby="youtube-heading"
-      className="relative scroll-mt-16 bg-home-teal py-16 text-white sm:py-24"
+      className={`relative isolate scroll-mt-16 bg-home-teal pt-16 text-white sm:pt-24 ${EDGE_SPACE}`}
     >
+      <SectionEdge shape="double" className="text-home-teal" />
+      <StrataPattern />
       <div className="px-4">
         <div className="mx-auto mb-12 flex w-full max-w-5xl flex-col-reverse gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
           <div>

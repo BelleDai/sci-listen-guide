@@ -1,6 +1,7 @@
 import { Award, Check, GraduationCap, ThumbsUp } from "lucide-react";
 import HighlightText from "@/components/home/HighlightText";
 import { PillIcon, pillClass } from "@/components/home/Pill";
+import SectionEdge, { EDGE_SPACE } from "@/components/home/SectionEdge";
 import SectionHeading from "@/components/home/SectionHeading";
 import type { BrandContent } from "@/lib/home-content";
 
@@ -11,8 +12,9 @@ export default function BrandSection({ content }: { content: BrandContent }) {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="scroll-mt-16 bg-home-cream px-4 py-16 text-home-ink sm:py-24"
+      className={`relative isolate scroll-mt-16 bg-home-cream px-4 pt-16 text-home-ink sm:pt-24 ${EDGE_SPACE}`}
     >
+      <SectionEdge shape="wave" className="text-home-cream" flip />
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-14">
         <div className="relative mx-auto flex w-full max-w-md justify-center lg:max-w-none">
           <div className="absolute bottom-0 left-1/2 aspect-square w-[88%] max-w-[460px] -translate-x-1/2 rounded-full bg-home-aqua" aria-hidden="true" />

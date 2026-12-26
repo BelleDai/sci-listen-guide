@@ -1,4 +1,6 @@
+import SectionEdge, { EDGE_SPACE } from "@/components/home/SectionEdge";
 import SectionHeading from "@/components/home/SectionHeading";
+import { OrbitPattern } from "@/components/home/SectionPattern";
 import Sticker from "@/components/home/Sticker";
 
 export interface HomeFaqItem {
@@ -57,19 +59,22 @@ export default function FaqSection({ items }: { items: HomeFaqItem[] }) {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="relative scroll-mt-16 bg-home-peach px-4 py-16 text-home-ink sm:py-24"
+      className={`relative isolate scroll-mt-16 bg-home-navy px-4 pt-16 text-white sm:pt-24 ${EDGE_SPACE}`}
     >
+      <SectionEdge shape="double" className="text-home-navy" />
+      <OrbitPattern />
       <Sticker name="jelly" className="-top-10 right-5 w-20 rotate-12 sm:-top-16 sm:right-[7%] sm:w-36" />
       <div className="mx-auto w-full max-w-5xl">
         <SectionHeading
           id="faq-heading"
           eyebrow="FAQ"
+          tone="dark"
           title="家長常見問題"
           description="關於適齡範圍、免費收聽管道與科普互動工具，一次解答"
           className="mb-10 max-w-2xl"
         />
 
-        <dl className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-5 text-home-ink md:grid-cols-2">
           {items.map((item) => (
             <div
               key={item.question}
