@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Mail } from "lucide-react";
 import FloatingDecor from "@/components/home/FloatingDecor";
+import SectionEdge from "@/components/home/SectionEdge";
 import { PLATFORM_STYLES, YouTubeIcon } from "@/components/home/PlatformIcons";
 import type { SiteLinks } from "@/lib/home-content";
 import { trackOutboundClick } from "@/lib/analytics";
@@ -50,7 +51,7 @@ export default function SiteFooter({ links, variant = "default" }: Props) {
     <footer
       className={`relative isolate px-4 pb-10 ${isHome ? "bg-home-teal pt-14 text-white sm:pt-16" : "section-band section-band-footer pt-10 sm:pt-12"}`}
     >
-      {!isHome && <FloatingDecor count={5} />}
+      {isHome ? <SectionEdge shape="wave" className="text-home-teal" /> : <FloatingDecor count={5} />}
       <div className="mx-auto grid w-full max-w-5xl grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div className="sm:col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2.5">

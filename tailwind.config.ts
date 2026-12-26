@@ -53,7 +53,7 @@ export default {
           teal: "hsl(var(--home-teal))",
           navy: "hsl(var(--home-navy))",
           night: "hsl(var(--home-night))",
-          peach: "hsl(var(--home-peach))",
+          lagoon: "hsl(var(--home-lagoon))",
           mist: "hsl(var(--home-mist))",
           aqua: "hsl(var(--home-aqua))",
           sun: "hsl(var(--home-sun))",

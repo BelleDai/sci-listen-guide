@@ -45,7 +45,7 @@ export default function HeroSection({ content, cards }: Props) {
     <section
       id="top"
       aria-labelledby="hero-heading"
-      className="home-hero relative isolate scroll-mt-20 overflow-hidden bg-home-teal px-4 pb-10 pt-5 text-white lg:pb-7 lg:pt-3"
+      className="home-hero relative isolate scroll-mt-20 overflow-hidden bg-home-teal px-4 pb-16 pt-5 text-white sm:pb-28 lg:pt-3"
     >
       <Sticker name="rocket" className="left-[4%] top-[9%] hidden w-[9vw] max-w-[136px] -rotate-[14deg] lg:block" />
       <Sticker name="saturn" className="right-[3%] top-[12%] hidden w-[12vw] max-w-[190px] rotate-[10deg] lg:block" />

@@ -2,7 +2,9 @@
 
 import { ArrowUpRight } from "lucide-react";
 import { PillIcon, pillClass } from "@/components/home/Pill";
+import SectionEdge, { EDGE_SPACE } from "@/components/home/SectionEdge";
 import SectionHeading from "@/components/home/SectionHeading";
+import { BubblePattern } from "@/components/home/SectionPattern";
 import Sticker from "@/components/home/Sticker";
 import type { ExternalLink, LabItem } from "@/lib/home-content";
 import { trackInteractiveLabClick, trackOutboundClick } from "@/lib/analytics";
@@ -38,14 +40,17 @@ export default function InteractiveLabsSection({ labs, moreLink }: Props) {
     <section
       id="explore"
       aria-labelledby="explore-heading"
-      className="relative scroll-mt-16 bg-home-peach px-4 py-16 text-home-ink sm:py-24"
+      className={`relative isolate scroll-mt-16 bg-home-sun px-4 pt-16 text-home-ink sm:pt-24 ${EDGE_SPACE}`}
     >
+      <SectionEdge shape="wave" className="text-home-sun" flip />
+      <BubblePattern />
       <Sticker name="flask" className="-top-12 right-5 w-16 rotate-12 sm:-top-20 sm:right-[8%] sm:w-[118px]" />
       <div className="mx-auto w-full max-w-5xl">
         <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
             id="explore-heading"
             eyebrow="INTERACTIVE LAB"
+            tone="vivid"
             title="互動實驗室"
             description="邊聽 Podcast，邊動手玩科學"
           />

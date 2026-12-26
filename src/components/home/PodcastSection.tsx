@@ -1,6 +1,8 @@
 import PodcastBrowser from "@/components/home/PodcastBrowser";
 import PodcastPlatformBar from "@/components/home/PodcastPlatformBar";
+import SectionEdge, { EDGE_SPACE } from "@/components/home/SectionEdge";
 import SectionHeading from "@/components/home/SectionHeading";
+import { SoundPattern } from "@/components/home/SectionPattern";
 import Sticker from "@/components/home/Sticker";
 import type { PodcastPlatform } from "@/lib/home-content";
 import type { PodcastListItem } from "@/types/podcast-list";
@@ -19,8 +21,10 @@ export default function PodcastSection({ latestEpisodes, guideByGuid, episodeLin
     <section
       id="podcast"
       aria-labelledby="podcast-heading"
-      className="relative scroll-mt-16 bg-home-cream px-4 py-16 sm:py-24"
+      className={`relative isolate scroll-mt-16 bg-home-cream px-4 pt-16 sm:pt-24 ${EDGE_SPACE}`}
     >
+      <SectionEdge shape="wave" className="text-home-cream" />
+      <SoundPattern />
       <Sticker name="star" className="-top-6 right-3 w-20 rotate-12 lg:-top-14 lg:right-[7%] lg:w-[124px]" />
       <div className="mx-auto w-full max-w-5xl">
         <SectionHeading id="podcast-heading" eyebrow="PODCAST" title="全系列 200+ 集故事聽翻天" className="text-center" />

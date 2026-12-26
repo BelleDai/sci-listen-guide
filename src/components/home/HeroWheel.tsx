@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import type { HeroCard } from "@/lib/home-content";
 
 /** 每張卡片的半圓底色，依序循環（相鄰兩張顏色一定不同） */
-const DISC_COLORS = ["bg-home-sun", "bg-home-coral", "bg-home-aqua", "bg-home-lilac", "bg-home-peach"];
+const DISC_COLORS = ["bg-home-sun", "bg-home-coral", "bg-home-aqua", "bg-home-lilac", "bg-home-navy"];
 
 /** 舊的往右轉下去、新的從左邊轉上來；兩個半圓同速，轉動時剛好拼成一個雙色圓 */
 const TURN = { duration: 1.1, ease: [0.65, 0, 0.25, 1] as const };

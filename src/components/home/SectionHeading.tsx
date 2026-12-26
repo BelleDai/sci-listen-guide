@@ -3,18 +3,19 @@ interface Props {
   eyebrow?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
-  /** 所在區塊的底色深淺，決定文字顏色 */
-  tone?: "light" | "dark";
+  /** 所在區塊的底色深淺，決定文字顏色；vivid 是黃、湖水綠等飽和底色 */
+  tone?: "light" | "vivid" | "dark";
   className?: string;
 }
 
 /** 首頁各區塊共用的標題 */
 export default function SectionHeading({ id, eyebrow, title, description, tone = "light", className = "" }: Props) {
   const dark = tone === "dark";
+  const eyebrowColor = { light: "text-home-rust", vivid: "text-home-ink", dark: "text-home-sun" }[tone];
   return (
     <div className={className}>
       {eyebrow && (
-        <p className={`mb-1.5 text-sm font-black tracking-[0.16em] ${dark ? "text-home-sun" : "text-home-rust"}`}>{eyebrow}</p>
+        <p className={`mb-1.5 text-sm font-black tracking-[0.16em] ${eyebrowColor}`}>{eyebrow}</p>
       )}
       <h2
         id={id}
