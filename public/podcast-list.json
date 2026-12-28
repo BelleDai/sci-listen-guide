@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-27T06:51:47.430Z",
-  "count": 252,
+  "updatedAt": "2026-12-28T07:43:55.093Z",
+  "count": 253,
   "episodes": [
+    {
+      "id": "cmy5x0p7k084l01x50lclawpj",
+      "title": "海洋中的小丑工程師：海鸚的潛水神技與生存大挑戰｜EP.267",
+      "firstoryLink": "https://open.firstory.fm/story/cmy5x0p7k084l01x50lclawpj",
+      "pubDate": "Sat, 26 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/fbjanVtPCtWsvSEbDmdoz.jpg",
+      "duration": 1249,
+      "spotifyLink": "https://open.spotify.com/episode/6zE3y7iE1CposBdBr0mFqx",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000809618394"
+    },
     {
       "id": "cmy11cp4p05a801vn1t932hfm",
       "title": "好奇課堂 K305｜水蜘蛛搬家了！牠怎麼把一間空氣屋搬到池底？",
