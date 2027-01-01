@@ -1,7 +1,17 @@
 {
-  "updatedAt": "2026-12-31T07:41:45.981Z",
-  "count": 254,
+  "updatedAt": "2027-01-01T07:53:59.818Z",
+  "count": 255,
   "episodes": [
+    {
+      "id": "cmy5xk6300alj01uw7gkw8t8a",
+      "title": "氣炸鍋沒有油炸，為什麼還能炸出酥脆薯條？從熱風對流到旋風烤箱的廚房科學｜VIP.40",
+      "firstoryLink": "https://open.firstory.fm/story/cmy5xk6300alj01uw7gkw8t8a",
+      "pubDate": "Wed, 30 Dec 2026 22:00:00 GMT",
+      "imageUrl": "https://image.firstory-cdn.me/Image/cmdpx4cs200ax01xldg5ta89p/7_q9-8Kl2foC-4SaW2Spy.jpg",
+      "duration": 923,
+      "spotifyLink": "https://open.spotify.com/episode/0T784EYhQ8FZxgdpaEJJjA",
+      "applePodcastLink": "https://podcasts.apple.com/tw/podcast/id1812447277?i=1000809621596"
+    },
     {
       "id": "cmy5x79zm076m01refyi3ha69",
       "title": "地球資源保衛戰：吃喝玩樂也要愛地球！｜EP.131",
